@@ -2,6 +2,7 @@ class Piano extends AudioWorkletProcessor {
   constructor({ processorOptions }) {
     super()
     this.engine = new WebAssembly.Instance(processorOptions.module).exports
+    this.chordFrame = 0
     this.port.onmessage = ({ data }) => {
       const e = this.engine
       if (data.samples) {
@@ -14,7 +15,16 @@ class Piano extends AudioWorkletProcessor {
         this.buffer = new Float32Array(e.memory.buffer, this.ptr, 8192)
         this.port.postMessage('ready')
       } else {
-        e.event(data[0], data[1], data[2], data[3])
+        let delay = data[3]
+        // Only computer-key attacks have a fifth field. Count samples from
+        // the first attack, even across render quanta. A late arrival plays
+        // immediately instead of paying another full window of latency.
+        const joinChord = data[4]
+        if (joinChord !== undefined) {
+          if (joinChord) delay = Math.max(0, this.chordFrame - currentFrame) / sampleRate
+          else this.chordFrame = currentFrame + Math.round(delay * sampleRate)
+        }
+        e.event(data[0], data[1], data[2], delay)
       }
     }
   }

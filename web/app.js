@@ -1,4 +1,6 @@
-import init, { Port, port_kind, receive, import_score, notice } from './piano.js'
+import init, {
+  Port, port_kind, receive, import_score, notice, computer_key, release_computer_keys
+} from './piano.js'
 
 const info = {
   midi: 'Connect MIDI', connected: false, pad_output: false, surface: 'Performance', output: 'Browser default',
@@ -88,7 +90,20 @@ async function startAudio() {
   }
 }
 for (const event of ['pointerdown', 'keydown', 'touchstart']) {
-  window.addEventListener(event, startAudio, { passive: true })
+  window.addEventListener(event, startAudio, { passive: true, capture: true })
+}
+
+// Get physical keys to the worklet before winit's next animation frame.
+// Always accept releases, even if focus or modifiers changed while held.
+function playKey(e) {
+  const down = e.type === 'keydown'
+  if (down && (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing ||
+    (e.target !== canvas && e.target !== document.body))) return
+  const age = e.timeStamp ? Math.max(0, performance.now() - e.timeStamp) : 0
+  if (computer_key(e.code, down, e.shiftKey, age)) {
+    e.preventDefault()
+    e.stopPropagation()
+  }
 }
 
 let access, surface, colors
@@ -242,7 +257,16 @@ globalThis.sonora = {
   saveStore(v) { try { localStorage.setItem(storageKey, v); return true } catch { return false } }
 }
 if (graphics) {
-  init().then(() => canvas.focus()).catch(error => {
+  init().then(() => {
+    window.addEventListener('keydown', playKey, true)
+    window.addEventListener('keyup', playKey, true)
+    window.addEventListener('blur', release_computer_keys)
+    window.addEventListener('pagehide', release_computer_keys)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) release_computer_keys()
+    })
+    canvas.focus()
+  }).catch(error => {
     startupFailure('Could not load Sonora. Check that all app files are available, then reload.')
     console.error(error)
   })

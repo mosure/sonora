@@ -81,6 +81,8 @@ The [MK3](https://fael-downloads-prod.focusrite.com/customer/prod/downloads/laun
 
 Computer keys follow the physical US layout. **A S D F G H J K L ; '** play white keys C4–F5. **W E T Y U O P** play the intervening black keys. **Z X C V B N M** play C3–B3, and **1–7** play C2–B2. Hold **Shift** for a stronger strike or **Space** for sustain. The bracket keys shift the computer octave. The lower row also extends through comma, period and slash.
 
+Try **A + D + G** for a C major chord. In the browser, computer keys go straight to the audio processor. It schedules the first strike 12 ms ahead so nearby notes can start on the same sample. The window stays anchored to the first key. Repeated pitches start a new group, and practice scoring uses the original key times. MIDI, playback and on-screen keys bypass this delay.
+
 ## Music
 
 The eight pieces are original compositions for Sonora. They explore quiet repeating figures, a waltz, flowing left-hand patterns and cinematic crescendos. They contain no published Einaudi or Zimmer scores.

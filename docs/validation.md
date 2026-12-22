@@ -56,6 +56,10 @@ On the Linux release, separate virtual MK2, MK3 and MK4 ports sent C3 and E4 tog
 
 The [Chromium smoke test](../tests/web-smoke.cjs) runs the actual Bevy WASM build and Web Audio processor with simulated Web MIDI ports. It checks the waveform for non-silent output, MK2 controls and lights, the MK3 and MK4 fader ranges and DAW mode handshake, persistence, manual device selection, hot-plug behavior, MusicXML import, touch navigation, cancellation and removal of an imported score. Additional browser checks used Chromium Web MIDI with virtual ALSA ports. Other browsers and real mobile hardware remain unverified.
 
+The [computer keyboard test](../tests/web-chords.cjs) sends four keys 2 ms apart and records the sample deadlines passed to the synthesizer inside Chromium’s AudioWorklet. It also exercises startup, overlapping releases, repeated strikes, modifiers, octave changes, sustain and loss of focus. A key delivered after its deadline plays immediately. The test reports any resulting spread in samples. It measures software scheduling and excludes physical keyboard scanning and speaker latency.
+
+The [audio tests](../engine/tests/signals.rs) compare a four-note chord arriving in separate 128-frame blocks with a simultaneous strike at the scheduled frame. The stereo output must match sample for sample at 44.1, 48 and 96 kHz with both the sample bank and the standalone string model.
+
 [Interface tests](../tests/interface.rs) exercise key hit regions, portrait and landscape layouts, controls and page changes on all eight pieces. The [score exporter](../examples/songbook.rs) round-trips both MIDI and MusicXML through the importer. The [print edition](../output/pdf/sonora-songbook.pdf) uses the exported MusicXML.
 
 ## Reproduce
@@ -76,6 +80,7 @@ For the browser, follow the [build instructions](../README.md#browser), leave th
 
 ```sh
 node tests/web-smoke.cjs http://localhost:8080/
+node tests/web-chords.cjs http://localhost:8080/
 ```
 
-Set `CHROMIUM_PATH` to use an existing Chromium binary. The test creates an isolated browser profile. It sends no messages to a physical controller.
+Set `CHROMIUM_PATH` to use an existing Chromium binary. Each test creates an isolated browser profile and sends no messages to a physical controller.

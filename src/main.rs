@@ -150,6 +150,12 @@ fn paint(
     mut state: ResMut<Session>,
     window: Single<&Window, With<PrimaryWindow>>,
 ) {
+    // A score redraw can block delivery of the next key in the chord.
+    // Leave dirty panels queued while the first attack is still pending.
+    #[cfg(target_arch = "wasm32")]
+    if piano::io::chord_pending() {
+        return;
+    }
     if window.width() < 80. || window.height() < 80. {
         return;
     }
@@ -269,45 +275,18 @@ fn highlight(
     }
 }
 
-fn key_pitch(code: KeyCode) -> Option<u8> {
-    use KeyCode::*;
-    let right = [
-        KeyA, KeyW, KeyS, KeyE, KeyD, KeyF, KeyT, KeyG, KeyY, KeyH, KeyU, KeyJ, KeyK, KeyO, KeyL,
-        KeyP, Semicolon, Quote,
-    ];
-    if let Some(i) = right.iter().position(|k| *k == code) {
-        return Some(if i == 17 { 77 } else { 60 + i as u8 });
-    }
-    let lower = [
-        KeyZ, KeyX, KeyC, KeyV, KeyB, KeyN, KeyM, Comma, Period, Slash,
-    ];
-    let bass = [Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7];
-    let steps = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
-    lower
-        .iter()
-        .position(|k| *k == code)
-        .map(|i| 48 + steps[i])
-        .or_else(|| bass.iter().position(|k| *k == code).map(|i| 36 + steps[i]))
-}
-
 fn typing(
     mut events: MessageReader<KeyboardInput>,
-    mut pressed: Local<HashMap<KeyCode, u8>>,
+    #[cfg(not(target_arch = "wasm32"))] mut playing: Local<piano::keyboard::PlayKeys>,
     mut state: ResMut<Session>,
     mut io: NonSendMut<Backend>,
     keys: Res<ButtonInput<KeyCode>>,
     window: Single<&Window, With<PrimaryWindow>>,
-    mut space: Local<bool>,
 ) {
     use KeyCode::*;
     if !window.focused {
-        for (_, note) in pressed.drain() {
-            state.perform(&io, Event::note(note, 0));
-        }
-        if *space {
-            state.perform(&io, Event::new(dsp::PEDAL, 0, 0.));
-            *space = false;
-        }
+        #[cfg(not(target_arch = "wasm32"))]
+        playing.release_all(|e| state.perform(&io, e));
         events.clear();
         return;
     }
@@ -317,12 +296,9 @@ fn typing(
             continue;
         }
         if !event.state.is_pressed() {
-            if let Some(note) = pressed.remove(&code) {
-                state.perform(&io, Event::note(note, 0));
-            }
-            if code == Space && *space {
-                state.perform(&io, Event::new(dsp::PEDAL, 0, 0.));
-                *space = false;
+            #[cfg(not(target_arch = "wasm32"))]
+            if let Some(event) = playing.release(code) {
+                state.perform(&io, event);
             }
             continue;
         }
@@ -354,24 +330,20 @@ fn typing(
         if state.dialog.is_some() {
             continue;
         }
-        if let Some(base) = key_pitch(code) {
-            let key = (base as i16 + state.octave as i16 * 12).clamp(21, 108) as u8;
-            let velocity = if keys.any_pressed([ShiftLeft, ShiftRight]) {
-                113
-            } else {
-                82
-            };
-            pressed.insert(code, key);
-            state.perform(&io, Event::note(key, velocity));
+        // Browser playing keys go straight from the DOM to the audio thread.
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(event) = playing.press(
+            code,
+            state.octave,
+            keys.any_pressed([ShiftLeft, ShiftRight]),
+        ) {
+            state.perform(&io, event);
             continue;
         }
         let action = match code {
-            Space => {
-                *space = true;
-                state.perform(&io, Event::new(dsp::PEDAL, 0, 1.));
-                continue;
-            }
+            #[cfg(not(target_arch = "wasm32"))]
             BracketLeft => Action::Octave(-1),
+            #[cfg(not(target_arch = "wasm32"))]
             BracketRight => Action::Octave(1),
             Backslash => Action::Metro,
             Enter if state.tab == AppTab::Practice => Action::Listen,
@@ -390,6 +362,8 @@ fn typing(
         };
         state.action(&mut io, action);
     }
+    #[cfg(target_arch = "wasm32")]
+    piano::io::set_keyboard_octave(state.dialog.is_none().then_some(state.octave));
 }
 
 enum Drag {

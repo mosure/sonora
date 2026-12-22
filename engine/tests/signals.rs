@@ -190,6 +190,36 @@ fn clock_and_queued_notes_are_sample_accurate() {
 }
 
 #[test]
+fn staggered_chord_packets_render_like_one_strike() {
+    for rate in [44100, 48000, 96000] {
+        let mut scheduled = Engine::new(rate, bank());
+        let mut together = Engine::new(rate, bank());
+        let start = (rate as f32 * 0.012).round() as usize;
+        let mut silence = vec![[0.; 2]; start];
+        let mut cursor = 0;
+        for key in [48, 60, 64, 67] {
+            let mut note = Event::note(key, 82);
+            note.delay = (start - cursor) as f32 / rate as f32;
+            scheduled.send(note);
+            scheduled.render(&mut silence[cursor..cursor + 128]);
+            cursor += 128;
+        }
+        scheduled.render(&mut silence[cursor..]);
+        assert_eq!(scheduled.voice_count(), 0);
+        together.render(&mut silence);
+        for key in [48, 60, 64, 67] {
+            together.send(Event::note(key, 82));
+        }
+        let mut actual = vec![[0.; 2]; 4096];
+        let mut expected = actual.clone();
+        scheduled.render(&mut actual);
+        together.render(&mut expected);
+        assert!(rms(&actual) > 0.001);
+        assert!(actual == expected, "chord split at {rate} Hz");
+    }
+}
+
+#[test]
 fn all_notes_extreme_automation_and_voice_stealing() {
     for rate in [32000, 44100, 48000, 96000] {
         let mut e = Engine::new(rate, bank());
