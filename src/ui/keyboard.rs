@@ -21,10 +21,17 @@ pub struct Keyboard {
 impl Keyboard {
     pub fn new(s: &Session, w: f32, h: f32) -> Self {
         let (first, last) = if w < 700. {
-            // Four octaves keep even the lowest original accompaniment in
-            // reach, without moving targets between measures.
+            // Only extend the upper end for an original that needs it.
+            // Keep the same keys under the fingers across all its pages.
             let first = (36i16 + s.octave as i16 * 12).clamp(21, 60) as u8;
-            (first, first + 48)
+            let mut last = first + 48;
+            if s.octave == 0 && s.tab == Tab::Practice && !s.song().edition.measures.is_empty() {
+                for n in &s.song().notes {
+                    last = last.max(n.key);
+                }
+                last += u8::from(black(last));
+            }
+            (first, last)
         } else if s.full {
             (21, 108)
         } else {
@@ -137,24 +144,25 @@ pub fn keyboard(c: &mut Canvas, s: &Session) {
     c.center(x - 58., y, &s.octave.to_string(), Medium, 14., TEXT);
     c.icon_button((x - 28., y), Icon::Plus, 15., MID, Action::Octave(1));
     c.line(x, y - 9., x, y + 9., EDGE, 1.);
-    let col = if s.pedal > 0. { ACCENT } else { MID };
+    let sustained = s.pedal > 0. || (s.player.listening && s.player.pedal);
+    let col = if sustained { ACCENT } else { MID };
     c.icon(Icon::Pedal, x + 29., y, 18., col);
     c.text(x + 46., y, "Sustain", Medium, 13., col);
     c.round(
         rect(w - 52., y - 11., 51., 22.),
         5.,
-        if s.pedal > 0. { 0x64402d } else { PANEL_2 },
+        if sustained { 0x64402d } else { PANEL_2 },
     );
     c.edge(
         rect(w - 52., y - 11., 51., 22.),
         5.,
-        if s.pedal > 0. { ACCENT } else { EDGE },
+        if sustained { ACCENT } else { EDGE },
         1.,
     );
     c.center(
         w - 26.,
         y,
-        if s.pedal > 0. { "On" } else { "Space" },
+        if sustained { "On" } else { "Space" },
         Medium,
         11.5,
         col,

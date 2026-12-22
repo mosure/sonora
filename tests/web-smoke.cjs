@@ -119,7 +119,7 @@ async function main() {
     await picker.setFiles({ name: 'test.musicxml', mimeType: 'application/xml', buffer: Buffer.from(data) })
     await page.waitForFunction(() => {
       const s = JSON.parse(localStorage.getItem('sonora.v1'))
-      return s?.last === 8 && s.scores[0].title === 'A local test score'
+      return s?.original_count === 16 && s.last === s.original_count && s.scores[0].title === 'A local test score'
     })
     console.log('Local MusicXML file chooser passed')
     await page.reload()
@@ -133,7 +133,7 @@ async function main() {
     await page.touchscreen.tap(200, 329)
     await page.waitForFunction(() => {
       const s = JSON.parse(localStorage.getItem('sonora.v1'))
-      return s?.last < 8 && s.preset === 1 && s.scores.length === 1
+      return s?.last < s?.original_count && s.preset === 1 && s.scores.length === 1
     })
     console.log('Restored library and phone touch navigation passed')
     const tap = async (x, y) => {

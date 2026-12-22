@@ -23,6 +23,8 @@ extern "C" {
     #[wasm_bindgen(js_namespace=sonora)]
     fn openFile();
     #[wasm_bindgen(js_namespace=sonora)]
+    fn downloadSongbook();
+    #[wasm_bindgen(js_namespace=sonora)]
     fn readStore() -> Option<String>;
     #[wasm_bindgen(js_namespace=sonora)]
     fn saveStore(value: &str) -> bool;
@@ -186,6 +188,9 @@ impl Backend {
     }
     pub fn import(&self) {
         openFile();
+    }
+    pub fn songbook(&self) {
+        downloadSongbook();
     }
     pub fn poll(&mut self, inputs: &mut Vec<Input>, wave: &mut Wave) -> bool {
         let s = status();

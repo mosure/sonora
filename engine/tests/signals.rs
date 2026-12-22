@@ -62,6 +62,177 @@ fn flat() -> Patch {
 }
 
 #[test]
+fn playback_pedal_does_not_latch_the_pianist_or_leak_into_next_song() {
+    let tail = |demo, live_pedal, playback_pedal, stop| {
+        let mut e = piano(flat());
+        if live_pedal {
+            e.send(Event::new(PEDAL, 0, 1.));
+        }
+        if playback_pedal {
+            e.send(Event::new(DEMO_PEDAL, 0, 1.));
+            e.send(Event {
+                delay: 0.12,
+                ..Event::new(DEMO_PEDAL, 0, 1.)
+            });
+        }
+        if stop {
+            e.send(Event::new(STOP_DEMO, 0, 0.));
+        }
+        let key = |v| {
+            if demo {
+                Event::demo(53, v, 0.)
+            } else {
+                Event::note(53, v)
+            }
+        };
+        e.send(key(80));
+        let mut frames = vec![[0.; 2]; RATE / 4];
+        e.render(&mut frames);
+        e.send(key(0));
+        e.render(&mut frames);
+        e.render(&mut frames);
+        rms(&frames)
+    };
+    let dry = tail(true, false, false, false);
+    let wet = tail(true, false, true, false);
+    assert!(wet > dry * 3.);
+    assert_eq!(tail(false, false, true, false), dry);
+    assert_eq!(tail(true, false, true, true), dry);
+    assert_eq!(tail(false, true, true, true), wet);
+}
+
+#[test]
+fn staggered_score_batches_share_the_same_audio_origin() {
+    for rate in [44100, 48000, 96000] {
+        let render = |staggered: bool| {
+            let mut p = Engine::new(rate, bank());
+            let mut out = vec![[0.; 2]; rate as usize];
+            let mut at = 0;
+            p.send(Event::new(DEMO_ORIGIN, 0, 0.));
+            for (block, event) in [
+                (0, Event::demo(50, 62, 0.)),
+                (
+                    1,
+                    Event {
+                        delay: 0.0625,
+                        ..Event::new(DEMO_PEDAL, 0, 1.)
+                    },
+                ),
+                (6, Event::demo(62, 84, 0.25)),
+                (20, Event::demo(69, 60, 0.25)),
+                (32, Event::demo(74, 73, 0.25)),
+                (38, Event::demo(50, 0, 0.375)),
+                (40, Event::demo(62, 0, 0.5)),
+                (
+                    51,
+                    Event {
+                        delay: 0.75,
+                        ..Event::new(DEMO_PEDAL, 0, 0.)
+                    },
+                ),
+            ] {
+                let end = if staggered { block * 128 } else { 0 };
+                p.render(&mut out[at..end]);
+                at = end;
+                p.send(event);
+            }
+            p.render(&mut out[at..]);
+            out
+        };
+        let control = render(false);
+        assert!(rms(&control) > 0.001);
+        assert!(control == render(true), "different playback at {rate} Hz");
+    }
+}
+
+#[test]
+fn replacing_the_tempo_cancels_only_future_playback_events() {
+    let play = |retime: bool| {
+        let mut e = piano(flat());
+        let mut out = vec![[0.; 2]; RATE];
+        e.send(Event::new(DEMO_ORIGIN, 0, 0.));
+        e.send(Event::demo(55, 70, 0.));
+        e.send(Event {
+            delay: 0.375,
+            ..Event::note(62, 80)
+        });
+        if retime {
+            e.send(Event::demo(72, 95, 0.5));
+            e.send(Event {
+                delay: 0.5,
+                ..Event::new(DEMO_PEDAL, 0, 1.)
+            });
+        }
+        e.render(&mut out[..RATE / 4]);
+        if retime {
+            e.send(Event::new(DEMO_ORIGIN, 0, 0.));
+        }
+        e.send(Event::demo(55, 0, if retime { 0.375 } else { 0.625 }));
+        e.render(&mut out[RATE / 4..]);
+        out
+    };
+    assert!(play(false) == play(true));
+}
+
+#[test]
+fn tempo_edits_across_an_audio_block_never_skip_or_repeat_a_chord() {
+    for rate in [44100, 48000, 96000] {
+        let beat = rate / 2;
+        let play = |edit: usize, replace: bool| {
+            let mut engine = Engine::new(rate as u32, bank());
+            let mut out = vec![[0.; 2]; rate];
+            let send = |engine: &mut Engine, delay: f32| {
+                engine.send(Event::demo(55, 0, delay));
+                engine.send(Event::demo(62, 81, delay));
+                engine.send(Event::demo(66, 72, delay));
+                engine.send(Event {
+                    delay,
+                    ..Event::new(DEMO_PEDAL, 0, 1.)
+                });
+            };
+            engine.send(Event::new(DEMO_ORIGIN, 0, 0.));
+            engine.send(Event::demo(55, 70, 0.));
+            send(&mut engine, 0.5);
+            engine.send(Event {
+                delay: 0.625,
+                ..Event::note(79, 53)
+            });
+            if replace {
+                engine.send(Event::demo(74, 89, 0.75));
+            }
+            engine.render(&mut out[..edit]);
+            if replace {
+                if edit > beat {
+                    // The display is still just before the chord. Audio has
+                    // already rendered it, so its replacement must be silent.
+                    engine.send(Event::retime_demo(5));
+                    send(&mut engine, 0.002);
+                } else {
+                    // The display already crossed the chord, which is still
+                    // in the queue. Only the later D needs to move.
+                    engine.send(Event::retime_demo(1));
+                }
+                engine.send(Event::demo(74, 89, 0.375));
+            } else {
+                engine.send(Event::demo(
+                    74,
+                    89,
+                    edit.max(beat) as f32 / rate as f32 + 0.375,
+                ));
+            }
+            engine.render(&mut out[edit..]);
+            out
+        };
+        for edit in [beat - 128, beat, beat + 128] {
+            assert!(
+                play(edit, true) == play(edit, false),
+                "{rate} Hz at sample {edit}"
+            );
+        }
+    }
+}
+
+#[test]
 fn velocity_ramp_is_continuous() {
     for k in [36, 60, 69, 84] {
         let curve: Vec<_> = (1..=127)

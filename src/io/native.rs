@@ -433,6 +433,23 @@ impl Backend {
             }
         });
     }
+    pub fn songbook(&self) {
+        let tx = self.sender.clone();
+        std::thread::spawn(move || {
+            if let Some(file) = rfd::FileDialog::new()
+                .set_file_name("sonora-songbook.pdf")
+                .add_filter("PDF", &["pdf"])
+                .save_file()
+            {
+                let book = include_bytes!("../../output/pdf/sonora-songbook.pdf");
+                let message = match std::fs::write(file, book) {
+                    Ok(()) => "Songbook saved".into(),
+                    Err(e) => format!("Could not save the songbook. {e}"),
+                };
+                let _ = tx.send(Input::Notice(message));
+            }
+        });
+    }
 }
 
 pub fn load_path(file: PathBuf) -> Result<Song, String> {

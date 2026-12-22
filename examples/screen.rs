@@ -14,12 +14,19 @@ fn main() {
     if let Some(Ok(id)) = args.get(4).map(|s| s.parse::<usize>()) {
         state.selected = id;
         state.player = Practice::new(state.song(), Hands::Both);
+        state.bpm = state.song().bpm;
+        if let Some(Ok(bar)) = args.get(5).map(|s| s.parse::<u32>()) {
+            state
+                .player
+                .seek(bar.saturating_sub(1) * state.song().bar());
+        }
     }
     match args.get(3).map(String::as_str) {
         Some("studio") => state.tab = Tab::Studio,
         Some("library") => state.tab = Tab::Library,
         Some("settings") => state.dialog = Some(Dialog::Settings),
         Some("guide") => state.dialog = Some(Dialog::Guide),
+        Some("sections") => state.dialog = Some(Dialog::Sections),
         Some("presets") => state.dialog = Some(Dialog::Presets),
         Some("wrong") => {
             for _ in 0..11 {

@@ -1,0 +1,64 @@
+An Ember Rises | Passacaglia | 4 | Cm | 4/4 | 89
+Follow the six falling bass notes through each variation. Keep the inside of the big chords soft.
+
+# Ground. Two bare intervals, a voice rising as the bass sinks.
+43 49 8 109 | -:4 G4:4 | C3:6 G3:2 | Grave
+45 48 8 105 | ~G4:4 D4:4 | B2:6 G3:2
+47 49 8 103 | Eb4:4 G4:4 | Bb2:6 G3:2
+51 50 8 102 | A4:4 C5:4 | A2:6 F3:2
+53>47 48 8 105 | ~C5:2 Bb4 Ab4 G4:4 | Ab2:6 F3:2
+47>40 46 4+4 106,111,119,128 | F4:2 D4:2 B3:4 | G2:4 G3:4
+
+# I. The first chord blooms on the second beat, then shrinks away.
+57>64 43 8 102 | -:2 Eb4+G4:2 C5 G4 Eb4+G4:2 | C3 G3 C4:2 G3:4 | Like a breath
+61>54 42 8 101 | -:2 D4+G4:2 B4 G4 D4+G4:2 | B2 G3 B3:2 G3:4
+60>67 44 8 99 | -:2 Eb4+G4:2 D5 G4 Eb4+G4:2 | Bb2 G3 Bb3:2 G3:4
+66>59 45 8 99 | -:2 F4+A4:2 C5 A4 F4+A4:2 | A2 F3 A3:2 F3:4
+64>58 43 8 103 | -:2 F4+Ab4:2 C5 Ab4 F4+Ab4:2 | Ab2 F3 Ab3:2 F3:4
+61>52 43 4+4 101,103,111,121 | D4+G4:3 F4 D4:2 B3:2 | G2 D3 G3:2 F3:2 D3:2
+
+# II. Broad treble against an impatient middle voice.
+68>75 48 4+4 98 | G4:4 C5 Eb5 D5 C5 | C3 G3 C4 D4 Eb4 D4 C4 G3 | More restless
+71>64 48 4+4 98 | B4:3 G4 D5:3 B4 | B2 G3 B3 D4 E4 D4 B3 G3
+70>78 50 4+4 97 | Bb4:4 Eb5 G5 F5 Eb5 | Bb2 G3 Bb3 D4 Eb4 D4 Bb3 G3
+75>70 50 4+4 98 | C5:3 A4 F5:3 C5 | A2 F3 A3 C4 D4 C4 A3 F3
+74>64 49 4+4 103 | Ab4+C5:3 Bb4 F4+Ab4:2 G4:2 | Ab2 F3 Ab3 C4 Eb4 C4 Ab3 F3
+68>58 45 4+4 101,103,112,124 | D4+F4:2 G4 Ab4 G4:2 D4:2 | G2 D3 G3 C4 B3 G3 F3 D3
+
+# III. The chromatic ground is now in the treble.
+55 56>64 8 102 | C5:4 -:2 G4:2 | C3 G3:2 C4 G3:2 Eb3:2 | Treble in relief
+56 61 8 101 | B4:4 -:2 G4:2 | G2 D3:2 G3 B3:2 D4:2
+57 61>69 8 101 | Bb4:4 -:2 G4:2 | Eb3 G3:2 Bb3 D4:2 Eb4:2
+59 65 8 100 | A4:4 -:2 F4:2 | F3 C4:2 A3 F3:2 C3:2
+57>65 60>52 8 104 | Ab4:4 - C5 D5 Eb5 | F3 Ab3:2 C4 Eb4:2 C4:2
+62>74 48 4+4 102 | G4:2 D5 F5 G5:3 F5 | G2 D3 G3 C4 B3 G3 F3 D3
+
+# IV. Foreground the opening response. The bass now climbs two octaves.
+73>80 52 4+4 96 | Eb5+G5:2 C6 G5 Eb5+G5:2 D5 Eb5 | C2 G2 C3 Eb3 G3 C4 Eb4 G4 | Rising
+77>72 53 4+4 95 | D5+G5:2 B5 G5 D5+G5:2 B4 D5 | B2 D3 G3 B3 D4 G4 D4 B3
+77>85 54 4+4 95 | Eb5+G5:2 Bb5 G5 Eb5+G5:2 D5 Eb5 | Bb2 Eb3 G3 Bb3 D4 Eb4 G4 Eb4
+82>75 54 4+4 95 | C5+F5:2 A5 F5 C5+F5:2 A4 C5 | A2 C3 F3 A3 C4 F4 C4 A3
+83>88 57 4+4 96 | C5+F5:2 Ab5 F5 C5+Eb5:2 Bb4 C5 | Ab2 C3 F3 Ab3 C4 Eb4 F4 Eb4
+84>92 62 4+4 93,94,98,111 | B4+D5:2 G5 D5 F5 G5 Ab5 B5 | G2 D3 G3 B3 D4 F4 G4 D4
+
+# V. Octaves along the outer edges.
+99>91 70 4+4 108,96,96,100 | C5+Eb5+C6:3 G5 G4+C5+G5:2 Eb5 D5 | C2+C3:2 G2 C3 Eb3 G3 C4 Eb4 | Majestic
+90>86 67 4+4 97 | B4+D5+B5:3 G5 G4+B4+G5:2 D5 B4 | B2+B3:2 G3 B3 D4 B3 G3 D3
+97>93 71 4+4 95 | Bb4+Eb5+Bb5:3 G5 G4+Bb4+G5:2 F5 Eb5 | Bb2+Bb3:2 Eb3 G3 Bb3 D4 Eb4 G4
+92>87 67 4+4 96 | A4+C5+A5:3 F5 F4+A4+F5:2 C5 A4 | A2+A3:2 C3 F3 A3 C4 F4 C4
+93>97 68 4+4 98 | Ab4+C5+Ab5:2 Bb5 Ab5 G4+C5+G5:2 F4+C5+F5:2 | Ab2+Ab3:2 F3 Ab3 C4 Eb4 C4 Ab3
+101>80 72 4+4 98,109,119,138 | G4+C5+G5:4 G4+B4+G5:4 | G2+G3:2 D3 G3 B3 D4 B3 G3
+
+# VI. An unexpected major third. The ground is heard again, unadorned.
+55 46 8 108 | E4+G4:4 -:2 C5:2 | C3:8 | Very close
+53 43 8 105 | D4+G4:4 -:2 B4:2 | B2:8
+51 41 8 105 | Eb4+G4:4 -:2 Bb4:2 | Bb2:8
+48 40 8 106 | F4+A4:4 -:2 C5:2 | A2:8
+46>40 38 8 110 | F4+Ab4:4 -:2 C5:2 | Ab2:8
+42>36 36 4+4 109,116,121,142 | D4+G4:4 B3+D4:4 | G2:4 G3:4
+
+# Deceptive cadence, then a low C below the last falling third.
+42 32 8 116 | Eb4+G4:6 -:2 | Ab2:2 Eb3:2 G3:4 | Without weight
+37 29 4+-4 124 | -:2 D4:2 -:4 | G2+D3:4 -:4
+34>27 25 8 119,126,139,152 | -:4 G4:2 Eb4:2 | C3 G3 C4:2 G3:4
+28 23 8 146 | D4:4 C4:4 | C2+G2:8

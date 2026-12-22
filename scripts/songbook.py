@@ -25,15 +25,28 @@ OUT = ROOT / "output" / "pdf" / "sonora-songbook.pdf"
 W, H = A4
 M = 42
 INK, SUB, ACCENT, LIGHT = "#1C2027", "#53565E", "#BA4824", "#DAD5CE"
-TIPS = {
-    "First Light": "Let the right hand sing over quiet fifths. Give the melody room to breathe in bar 8.",
-    "Paper Boats": "Count all four beats through the long notes. Add the bass gently in bar 9.",
-    "A Small Orbit": "Lean into the first beat of each bar. Keep the next two beats light and even.",
-    "The Old Pier": "Play the bass note with weight, then let the two answering chords float.",
-    "Driftwood": "Keep the left wrist loose as the broken chords rise. Let the melody move freely above them.",
-    "Night Train": "Keep a steady pulse in the left hand. Shape the repeated notes into four-bar phrases.",
-    "An Ember Rises": "Bring out the highest note of each chord. Save the strongest sound for bar 21.",
-    "Beyond the Sound": "Group the six eighths into three beats. Let the last two bars settle without rushing.",
+# Systems on each page, measured in bars. Leave space for the sixteenths,
+# and put the big returns and the ends of phrases at page turns.
+LAYOUT = {
+    "First Light": [[4,4,4,4,4], [4,4,4,4]],
+    "Paper Boats": [[4,4,5,4,4]],
+    "A Small Orbit": [[5,4,5,5,4,4]],
+    "The Old Pier": [[5,4,5,4], [4,4,5,6]],
+    "Driftwood": [[5,5,4,4,5], [4,4,5,5,5]],
+    "Night Train": [[4,4,4,4], [4,4,4,4], [4,4,4,5]],
+    "An Ember Rises": [[6,6,4,4,4], [4,4,4,6,4]],
+    "Beyond the Sound": [[4,4,4,4,2,2], [2,2,5,6,4,4], [2,2,2,2,5,5]],
+    "Where the River Turns": [
+        [3,3,3,3,3,3], [3,3,2,3,3,2], [2,2,2,2,2],
+        [3,3,3,3,2,2], [2,2,2,2,2], [2,2,2,3,3],
+    ],
+    "The Quiet Between": [[4,4,4,4,4]] * 4,
+    "Postcard from June": [[5,4,4,4], [3,4,3,4,4], [3,3,4,4], [4,4,4,5]],
+    "Winter Window": [[5,6,4,4,4,4]],
+    "Barefoot": [[4,4,3,3], [3,3,3,3]],
+    "A Letter Unsent": [[5,4,5,4], [4,3,4,5]],
+    "Half a Moon": [[3,3,3,3], [3,4,3,3], [3,3,4,4]],
+    "Cinders": [[3,3,4,4], [2,2,2,2], [2,2,2,2], [4,4,4,5,5]],
 }
 
 
@@ -58,69 +71,80 @@ def mark(c, x, y):
 def cover(c, titles):
     mark(c, M, H-52)
     text(c, M+22, H-51, "SONORA   /   ORIGINALS", 10)
-    text(c, W-M, H-51, "SOLO PIANO     ·     VOL.  01", 9, SUB, align="right")
-    text(c, M, H-123, "Piano miniatures", 50, INK, "Lora")
-    text(c, M+1, H-151, "Eight pieces for two hands", 15, SUB)
+    text(c, W-M, H-51, "SOLO PIANO     /     01–16", 9, SUB, align="right")
+    text(c, M, H-104, "The piano collection", 41, INK, "Lora")
+    text(c, M+1, H-130, "Sixteen original pieces for two hands", 13, SUB)
     c.saveState()
     panel = c.beginPath()
-    panel.roundRect(M, H-350, W-2*M, 168, 8)
+    panel.roundRect(M, H-257, W-2*M, 104, 8)
     c.clipPath(panel, stroke=0)
-    c.linearGradient(0, H-182, 0, H-341, [HexColor("#7F3739"), HexColor("#FFA968")])
+    c.linearGradient(0, H-153, 0, H-251, [HexColor("#7F3739"), HexColor("#FFA968")])
     c.setFillColor(HexColor("#FFEDB6"))
-    c.circle(W*.36, H-265, 43, fill=1, stroke=0)
+    c.circle(W*.36, H-211, 31, fill=1, stroke=0)
     for i in range(25):
         path = c.beginPath()
         for j in range(151):
             t = j/150
-            point = (M-1+t*(W-2*M+2), H-274-i*4.1+14*sin(6*t-2+i*.09)+5*sin(18*t+i*.12))
+            point = (M-1+t*(W-2*M+2), H-213-i*2.8+12*sin(6*t-2+i*.09)+5*sin(18*t+i*.12))
             (path.lineTo if j else path.moveTo)(*point)
         if i == 0:
-            path.lineTo(W-M+1, H-352)
-            path.lineTo(M-1, H-352)
+            path.lineTo(W-M+1, H-262)
+            path.lineTo(M-1, H-262)
             c.setFillColor(HexColor("#371F27"))
             c.drawPath(path, fill=1, stroke=0)
         else:
-            c.setLineWidth(.48)
+            c.setLineWidth(.44)
             c.setStrokeColor(HexColor("#CE8054"))
             c.drawPath(path)
     c.restoreState()
-    y = H-390
-    for x, label in ((M, "NO."), (M+34, "PIECE"), (M+273, "LEVEL"), (M+396, "BPM")):
-        text(c, x, y, label, 8.5, SUB)
-    text(c, W-M, y, "PAGE", 8.5, SUB, align="right")
-    for i, (title, level, bpm, page) in enumerate(titles, 1):
-        rule(c, y-11)
-        c.linkRect(title, title, (M, y-56, W-M, y-11), relative=0, thickness=0)
-        y -= 45
-        text(c, M, y+6, f"{i:02}", 10, ACCENT)
-        text(c, M+34, y+5, title, 15, INK, "Lora")
-        text(c, M+273, y+6, level, 10, SUB)
-        text(c, M+396, y+6, bpm, 10, SUB)
-        text(c, W-M, y+6, str(page), 11, INK, align="right")
-    rule(c, y-11)
-    text(c, M, 43, "Sonora Originals", 10, SUB)
+    y = H-285
+    for x, label in ((0, "NO."), (31, "PIECE"), (228, "LEVEL"), (335, "KEY"), (383, "TIME"), (428, "BPM")):
+        text(c, M+x, y, label, 8, SUB)
+    text(c, W-M, y, "PAGE", 8, SUB, align="right")
+    for i, (title, tags, meter, bpm, page) in enumerate(titles, 1):
+        rule(c, y-9)
+        c.linkRect(title, title, (M, y-38, W-M, y-9), relative=0, thickness=0)
+        y -= 29
+        text(c, M, y+2, f"{i:02}", 9, ACCENT)
+        text(c, M+31, y+1, title, 12.5, INK, "Lora")
+        text(c, M+228, y+2, tags["difficulty"], 9.3, SUB)
+        text(c, M+335, y+2, tags["tonic"], 9.3, SUB)
+        text(c, M+383, y+2, meter, 9.3, SUB)
+        text(c, M+428, y+2, bpm, 9.3, SUB)
+        text(c, W-M, y+2, str(page), 10, INK, align="right")
+    rule(c, y-9)
+    text(c, M, 43, "Tempos in quarter notes per minute", 9, SUB)
     text(c, W-M, 43, "Select a title to open the score.", 9, SUB, align="right")
     c.showPage()
 
 
 def engrave(doc, tmp, index):
-    # A page break every four systems keeps both hands on the same page.
     measures = doc.findall(".//measure")
-    for j in range(4, len(measures), 4):
-        kind = "new-page" if j == 16 and len(measures) > 24 else "new-system"
-        measures[j].insert(0, ET.Element("print", {kind: "yes"}))
+    title = doc.findtext(".//work-title")
+    layout = LAYOUT[title]
+    assert sum(map(sum, layout)) == len(measures), title
+    j = 0
+    for page in layout:
+        for row, count in enumerate(page):
+            if j:
+                kind = "new-page" if row == 0 else "new-system"
+                measures[j].insert(0, ET.Element("print", {kind: "yes"}))
+            j += count
     doc.find(".//part-name").text = ""
-    rows = 4 if len(measures) > 24 else len(measures)//4
+    rows = max(map(len, layout))
+    width = {4: 1660, 5: 1820, 6: 2030}[rows]
     tool = verovio.toolkit()
     tool.setOptions(dict(
         font="Bravura", svgTextAsPaths=True, minLastJustification=0.01,
         xmlIdChecksum=True, header="none", footer="none", breaks="encoded",
-        pageWidth={4: 1680, 5: 1740, 6: 1900}[rows], pageHeight=2900,
-        spacingStaff=10, spacingSystem={4: 27, 5: 14, 6: 10}[rows],
-        adjustPageHeight=True, pageMarginLeft=28, pageMarginRight=10,
+        pageWidth=width, pageHeight=round(width * (H-198) / (W-2*M)),
+        spacingStaff=10, spacingSystem=8, justifyVertically=True,
+        justificationSystem=3.5, justificationMaxVertical=0.42,
+        pageMarginLeft=28, pageMarginRight=10,
         pageMarginTop=7, pageMarginBottom=12,
     ))
     assert tool.loadData(ET.tostring(doc.getroot(), encoding="unicode"))
+    assert tool.getPageCount() == len(layout), title
     svg = "http://www.w3.org/2000/svg"
     ET.register_namespace("", svg)
     ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
@@ -149,14 +173,15 @@ def make():
             tags = {t.get("name"): t.text for t in doc.iter("miscellaneous-field")}
             bpm = doc.findtext(".//per-minute")
             pages = list(engrave(doc, Path(tmp), idx))
-            titles.append((title, tags["difficulty"], bpm, len(sheets)+2))
+            meter = doc.findtext(".//beats") + "/" + doc.findtext(".//beat-type")
+            titles.append((title, tags, meter, bpm, len(sheets)+2))
             for n, page in enumerate(pages, 1):
                 sheets.append((idx, title, tags, n, len(pages), page))
 
         data = BytesIO()
         c = Canvas(data, pagesize=A4, invariant=True)
         c.bookmarkPage("index")
-        c.addOutlineEntry("Piano miniatures", "index")
+        c.addOutlineEntry("The piano collection", "index")
         cover(c, titles)
         for number, (idx, title, tags, n, count, page) in enumerate(sheets, 2):
             if n == 1:
@@ -168,10 +193,10 @@ def make():
             text(c, M, H-80, title, 28, INK, "Lora")
             if count > 1:
                 text(c, W-M, H-77, f"{n}  /  {count}", 11, SUB, align="right")
-            text(c, M, H-100, TIPS[title], 9.5, SUB)
+            text(c, M, H-100, tags["tip"], min(9.5, (W-2*M)/pdfmetrics.stringWidth(tags["tip"], "Inter", 1)), SUB)
             rule(c, H-113)
             rule(c, 50)
-            text(c, M, 29, "Sonora Originals     /     Piano miniatures", 8.5, SUB)
+            text(c, M, 29, "Sonora Originals     /     Return to contents", 8.5, SUB)
             c.linkRect("Contents", "index", (M, 15, M+190, 45), relative=0, thickness=0)
             text(c, W-M, 29, f"{number:02}", 10, INK, align="right")
             c.showPage()
@@ -182,7 +207,8 @@ def make():
             scale = min((W-2*M)/w, (H-198)/h)
             dx, dy = (W-w*scale)/2, H-131-h*scale
             target.merge_transformed_page(source, Transformation().scale(scale).translate(dx, dy))
-        writer.metadata = {"/Title": "Piano miniatures", "/Author": "Sonora Originals", "/Subject": "Eight original scores for solo piano", "/Creator": "Sonora"}
+            target.compress_content_streams()
+        writer.metadata = {"/Title": "The piano collection", "/Author": "Sonora Originals", "/Subject": "Sixteen original scores for solo piano", "/Creator": "Sonora"}
         OUT.parent.mkdir(parents=True, exist_ok=True)
         writer.write(OUT)
         print(f"{OUT}    {len(writer.pages)} pages")

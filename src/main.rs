@@ -346,7 +346,7 @@ fn typing(
             #[cfg(not(target_arch = "wasm32"))]
             BracketRight => Action::Octave(1),
             Backslash => Action::Metro,
-            Enter if state.tab == AppTab::Practice => Action::Listen,
+            Enter if matches!(state.tab, AppTab::Practice | AppTab::Library) => Action::Listen,
             ArrowLeft | ArrowRight => {
                 let dir = if code == ArrowLeft { -1 } else { 1 };
                 if state.tab == AppTab::Library {

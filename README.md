@@ -4,9 +4,11 @@ A Bevy piano for desktop and the browser. Play with a Novation Launchkey 61, ano
 
 [Play Sonora in your browser](https://mosure.github.io/sonora/)
 
-![Sonora playing the opening chord of First Light with a virtual Launchkey 61](docs/sonora.png)
+![Sonora recognizing the five-note chord at bar 63 of Where the River Turns from a virtual Launchkey 61](docs/sonora.png)
 
-[Listen to four piano presets](output/audio/sonora-preview.mp3) · [Hear First Light](output/audio/first-light.mp3) · [Printable songbook](output/pdf/sonora-songbook.pdf) · [MIDI and MusicXML](scores/) · [Audio evaluation](docs/validation.md)
+[50-second sampler](output/audio/sonora-preview.mp3) · [Hear First Light](output/audio/first-light.mp3) · [Printable songbook](output/pdf/sonora-songbook.pdf) · [MIDI and MusicXML](scores/) · [Audio evaluation](docs/validation.md)
+
+Full performances on the Nocturne preset · [Where the River Turns](output/audio/where-the-river-turns.mp3) · [The Quiet Between](output/audio/the-quiet-between.mp3) · [Postcard from June](output/audio/postcard-from-june.mp3)
 
 ## Play a first phrase
 
@@ -71,12 +73,12 @@ The [MK3](https://fael-downloads-prod.focusrite.com/customer/prod/downloads/laun
 | Control | Behavior |
 | --- | --- |
 | Wait for notes | Orange marks the next target. Play chord tones together or one at a time. Each pitch counts once. An extra note stays visible alongside the expected notes and does not advance the target. |
-| In time | Turn off **Wait for notes**. The first matching strike starts the clock. Desktop shows the timing offset. Each MIDI strike is timed separately, even if several arrive within one display frame. Missed notes advance automatically. |
+| In time | Turn off **Wait for notes**. The first matching strike starts the clock. The feedback line shows the timing offset. Each MIDI strike is timed separately, even if several arrive within one display frame. Missed notes advance automatically. |
 | Hands | Cycle both, right and left. The unused part fades. Playback starts at the first bar containing the selected hand. |
 | Score | Select a note to jump there. Pages turn with the playhead or your next target. Arrows move by page. The repeat button loops the piece. |
 | Feedback | Correct notes turn green, corrected groups turn amber and misses turn red. Accuracy is accepted strikes divided by accepted strikes, extra or early strikes, and omitted pitches. It scores pitch attacks, not note lengths or fingering. |
-| Tempo | Adjust from 30 to 240 BPM with the plus and minus controls or Up and Down. Tap the BPM number twice to set a pulse. The metronome button or `\` toggles the click. The gear offers level and downbeat accent. |
-| Piano | Choose 61 or 88 keys on a wide screen. A compact touch layout covers four octaves. Tap lower on a key for a firmer strike. Drag across keys for a glissando. |
+| Tempo | Adjust from 30 to 240 BPM with the plus and minus controls or Up and Down. Tap the BPM number twice to set a pulse. In 6/8, 9/8 and 12/8, tap a dotted quarter. BPM is always measured in quarters per minute. Listening follows the written tempo changes. Timed grading and metronome playback use a steady pulse. The metronome button or `\` toggles the click. The gear offers level and downbeat accent. |
+| Piano | Choose 61 or 88 keys on a wide screen. The compact touch layout covers four octaves and extends the top end when an original reaches higher. Tap lower on a key for a firmer strike. Drag across keys for a glissando. |
 | Waveform | An idle preview shows a modeled arpeggio. **Live** shows the most recent downmixed audio output, scaled to fit. The output itself remains stereo on a stereo device. |
 
 Computer keys follow the physical US layout. **A S D F G H J K L ; '** play white keys C4–F5. **W E T Y U O P** play the intervening black keys. **Z X C V B N M** play C3–B3, and **1–7** play C2–B2. Hold **Shift** for a stronger strike or **Space** for sustain. The bracket keys shift the computer octave. The lower row also extends through comma, period and slash.
@@ -85,14 +87,36 @@ Try **A + D + G** for a C major chord. In the browser, computer keys go straight
 
 ## Music
 
-The eight pieces are original compositions for Sonora. They explore quiet repeating figures, a waltz, flowing left-hand patterns and cinematic crescendos. They contain no published Einaudi or Zimmer scores.
+**Library** opens with three longer works. Press the round play button to listen with the current piano while keeping your practice position. Press it again to stop. **Enter** or the Launchkey Play control previews the selected piece if visible, or the first piece on the page. Choose a title to study the score. **Songbook PDF** saves the complete print edition, with a linked index and a playing suggestion for each piece.
 
-| Level | Pieces |
-| --- | --- |
-| Beginner | Paper Boats · A Small Orbit |
-| Easy | First Light · The Old Pier |
-| Intermediate | Driftwood · Night Train |
-| Advanced | An Ember Rises · Beyond the Sound |
+In **Practice**, select the orange phrase under the title. Choose a passage name to practice from that bar, or its play button to hear it in context. Try these entrances on the Nocturne preset.
+
+- **Where the River Turns** opens with a broken figure in F♯ minor. At bar 19 the left hand takes the tune. Compare the silence at *Suspend the pulse* (45) with the octave return at *Full voice* (63).
+- **The Quiet Between** opens with G and D in the bass. The voice enters alone above them. Listen to the falling second and rising fifth at *Let it flow* (9), then hear the same gesture after the bass disappears at *As an echo* (65).
+- **Postcard from June** hangs the last eighth of its opening phrase over the bar line. Try *The left hand sings* (36) on its own, then listen for the change from B to B♭ at *Still* (58–59).
+
+The sixteen Sonora originals span 729 measures. The numbers below match the [print edition](output/pdf/sonora-songbook.pdf), exported files and offline renderer. Timing in the library includes the written breathing room at the marked tempo.
+
+| No. | Piece | Level | Key | Time | Length | Focus |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | First Light | Easy | C | 4/4 | 1:51 | A descending bass and a melody tied across the bar |
+| 02 | Paper Boats | Beginner | C | 4/4 | 1:25 | A right-hand song that becomes a duet |
+| 03 | A Small Orbit | Beginner | G | 3/4 | 1:07 | A round with staggered entrances |
+| 04 | The Old Pier | Easy | D minor | 3/4 | 1:19 | A waltz that slips into D major |
+| 05 | Driftwood | Intermediate | A minor | 6/8 | 1:40 | Changing harmony over an open fifth |
+| 06 | Night Train | Intermediate | D minor | 7/8 | 1:34 | Two, two, three with a gradually thinning pulse |
+| 07 | An Ember Rises | Advanced | C minor | 4/4 | 2:10 | Variations above a six-note chromatic descent |
+| 08 | Beyond the Sound | Advanced | E | 3/4 | 1:39 | Cascades passed between hands |
+| 09 | Where the River Turns | Advanced | F♯ minor | 12/8 | 3:26 | Two against three and a melody in octaves |
+| 10 | The Quiet Between | Intermediate | G minor | 6/8 | 3:23 | Suspensions, pedal changes and a bare reprise |
+| 11 | Postcard from June | Intermediate | D | 4/4 | 3:24 | Anticipations and an answering bass tune |
+| 12 | Winter Window | Beginner | E minor | 3/4 | 1:31 | Long notes and short answers |
+| 13 | Barefoot | Easy | F | 5/4 | 1:32 | A dance that reverses its grouping from 3+2 to 2+3 |
+| 14 | A Letter Unsent | Easy | A♭ | 4/4 | 2:35 | A low cantilena with high bell notes |
+| 15 | Half a Moon | Intermediate | A minor | 9/8 | 1:45 | Accented melody notes within a rippling figure |
+| 16 | Cinders | Advanced | B minor | 4/4 | 2:15 | Sixteenths over a 3+3+2 bass and a B major close |
+
+The brackets under the bass staff show where to sustain and refresh the pedal. On playback Sonora catches each harmony just after the attack and clears the pedal before a change. When you play, use your own sustain pedal or the space bar. A tie continues a held note across the bar or page without asking you to strike it again.
 
 Use **Library → Import score** or drop a local `.mid`, `.midi`, `.musicxml`, `.xml` or `.mxl` file on the app. The **My scores** filter collects imports. The × next to an import removes the library copy after confirmation. Original files stay on disk.
 
@@ -118,7 +142,7 @@ cargo run --locked --release --example render -- 1 1 first-light.wav
 cargo run --locked --example songbook
 ```
 
-The renderer accepts a library number or local score path, a preset number and an output WAV path. Both indices start at 1. Run `scripts/preview.sh` to rebuild the listening examples with FFmpeg. To re-engrave the printable collection, run `python3 scripts/songbook.py` after the songbook export. It uses Verovio, Inkscape, ReportLab and pypdf. [Validation notes](docs/validation.md) cover the browser test, the complete velocity sweep and the acoustic comparison.
+The renderer accepts a library number or local score path, a preset number and an output WAV path. Both indices start at 1. Run `scripts/preview.sh` to rebuild the listening examples with FFmpeg. Add `--collection` to build `target/packages/sonora-collection.zip` with all 16 stereo recordings, the book, individual MIDI and MusicXML scores, and credits. To re-engrave the printable collection, run `python3 scripts/songbook.py` after the songbook export. It uses Verovio, Inkscape, ReportLab and pypdf. [Validation notes](docs/validation.md) cover the browser test, the complete velocity sweep and the acoustic comparison.
 
 ### GitHub Pages
 

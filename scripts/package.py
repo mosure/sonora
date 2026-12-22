@@ -74,13 +74,14 @@ def bundle(target, web):
             if file.suffix in {".mid", ".musicxml"}:
                 (app / "scores").mkdir(exist_ok=True)
                 shutil.copy2(file, app / "scores")
-        (app / "output/pdf").mkdir(parents=True)
-        shutil.copy2(ROOT / "output/pdf/sonora-songbook.pdf", app / "output/pdf")
+        book = Path("output/pdf/sonora-songbook.pdf")
+        destination = Path("dist") / book.name if web else book
+        (app / destination).parent.mkdir(parents=True)
+        shutil.copy2(ROOT / book, app / destination)
         if web:
             (app / "scripts").mkdir()
             shutil.copy2(ROOT / "scripts/serve.py", app / "scripts")
             dist = app / "dist"
-            dist.mkdir()
             for filename in ("index.html","mark.svg","app.js","decode.js","worklet.js",
                              "piano.js","piano_bg.wasm","piano_engine.wasm","grand.bank"):
                 shutil.copy2(ROOT / "dist" / filename, dist)
@@ -107,7 +108,8 @@ def bundle(target, web):
                       "## Credits", "Recordings adapted from Salamander Grand Piano v3 by Alexander Holm "
                       "(CC BY 3.0). Bravura, Inter and Lora use the SIL Open Font License. "
                       f"See [{credits.name}]({credits.relative_to(app).as_posix()}/) for notices and credits."])
-        (app/"README.md").write_text("\n\n".join(guide)+"\n", encoding="utf-8")
+        readme = "\n\n".join(guide).replace(book.as_posix(), destination.as_posix())
+        (app/"README.md").write_text(readme+"\n", encoding="utf-8")
         if web or "windows" in target:
             path=output / (name+".zip")
             with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:

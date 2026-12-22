@@ -60,7 +60,17 @@ The [computer keyboard test](../tests/web-chords.cjs) sends four keys 2 ms apart
 
 The [audio tests](../engine/tests/signals.rs) compare a four-note chord arriving in separate 128-frame blocks with a simultaneous strike at the scheduled frame. The stereo output must match sample for sample at 44.1, 48 and 96 kHz with both the sample bank and the standalone string model.
 
-[Interface tests](../tests/interface.rs) exercise key hit regions, portrait and landscape layouts, controls and page changes on all eight pieces. The [score exporter](../examples/songbook.rs) round-trips both MIDI and MusicXML through the importer. The [print edition](../output/pdf/sonora-songbook.pdf) uses the exported MusicXML.
+## Playing the collection
+
+The 16 [original scores](../src/music/repertoire/) contain 729 measures, 6,698 note attacks and 89 named passages. The [notation checks](../src/music/notation.rs) cover both staves of every measure, including rests, ties and chords. The [practice tests](../src/music/practice.rs) play every target with both hands, left alone and right alone. They check that no new strike overlaps a held note on the same key. [Interface tests](../tests/interface.rs) cover the compact keyboard range, key hit regions, controls and automatic page changes as the layout switches between portrait and landscape.
+
+The [exporter](../examples/songbook.rs) compares the checked-in files with fresh exports and reads every MIDI and MusicXML score back through the importer. It checks notes, durations, velocities, hands, title, tempo, meter and key, then separately checks the MIDI tempo track, markers and pedal changes in both hand tracks. The 16 XML files also passed the [MusicXML 4.0 schema](https://github.com/w3c/musicxml/tree/v4.0/schema) check. The [print edition](../output/pdf/sonora-songbook.pdf) has 43 pages, 16 linked titles and a return link on each score page.
+
+During playback the engine schedules notes and damper changes up to 2.5 seconds in advance relative to one audio frame. Tempo changes replace future events. [Engine tests](../engine/tests/signals.rs) compare batches delivered across different audio blocks with a single batch at 44.1, 48 and 96 kHz. Both must render identical stereo samples. They also move a tempo edit one block before, exactly on and one block after a chord, checking for missed or repeated strikes. The practice tests compare every scheduled event with the offline performance under irregular UI frame times and again with the metronome enabled. After a stall longer than the queue the player resumes from the current chord.
+
+The [library browser test](../tests/web-library.cjs) deliberately blocks the main thread for one second while the actual AudioWorklet records the opening of *Where the River Turns*. It checks the fundamental of each treble entry before and after its scheduled onset. It also switches auditions, recovers the practice position, verifies the PDF download, jumps to bar 63 on a phone layout and taps all five notes of the chord. The simulated Linux Launchkey MK2 input also played that chord with CC64. The native practice view accepted all five pitches and advanced to C♯3.
+
+The complete recording archive contains 16 stereo MP3s at 48 kHz. With the release renderer and FFmpeg, decoding all tracks produced 33:27 of audio including three seconds of decay per piece. The [listening edition](../scripts/preview.sh) uses one fixed gain per track to keep the dynamics within each performance intact. FFmpeg's `ebur128=peak=true` measured integrated loudness from −24.4 to −21.0 LUFS across the finished tracks, with a maximum true peak of −3.4 dBTP. The [sampler](../output/audio/sonora-preview.mp3) contains *Postcard from June* on Concert Grand, *The Quiet Between* on Felt Upright, *Cinders* on Studio Grand and *Where the River Turns* on Nocturne.
 
 ## Reproduce
 
@@ -81,6 +91,7 @@ For the browser, follow the [build instructions](../README.md#browser), leave th
 ```sh
 node tests/web-smoke.cjs http://localhost:8080/
 node tests/web-chords.cjs http://localhost:8080/
+node tests/web-library.cjs http://localhost:8080/
 ```
 
 Set `CHROMIUM_PATH` to use an existing Chromium binary. Each test creates an isolated browser profile and sends no messages to a physical controller.

@@ -31,6 +31,12 @@ pub const EXPRESSION: u8 = 10;
 pub const CLICK_MIX: u8 = 11;
 /// Zero-based, fractional position in the measure, in metronome beats.
 pub const CLOCK_POSITION: u8 = 12;
+/// The pianist's foot stays independent of the recorded performance.
+pub const DEMO_PEDAL: u8 = 13;
+/// Anchor subsequent DEMO and DEMO_PEDAL timestamps to this audio frame.
+/// A new anchor replaces future demo events, leaving live input untouched.
+pub const DEMO_ORIGIN: u8 = 14;
+const DEMO_RETIME: u8 = 15;
 
 /// Small, copyable wire format shared with the worklet. Zero velocity means off.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -60,6 +66,12 @@ impl Event {
             delay,
             ..Self::new(DEMO, key, velocity as f32)
         }
+    }
+    /// Replace the last `count` scheduled score events at a new tempo.
+    /// Notes and pedal changes at the boundary must occur exactly once,
+    /// even if the display and audio block straddle a note onset.
+    pub fn retime_demo(count: usize) -> Self {
+        Self::new(DEMO_RETIME, 0, count as f32)
     }
 }
 
@@ -146,6 +158,9 @@ pub struct Engine {
     pending: Vec<(u64, Event)>,
     room: Space,
     pedal: f32,
+    demo_pedal: f32,
+    demo_origin: Option<u64>,
+    demo_skip: usize,
     soft: f32,
     sostenuto: bool,
     expression: f32,
@@ -176,6 +191,9 @@ impl Engine {
             pending: Vec::with_capacity(1024),
             room: Space::new(rate),
             pedal: 0.,
+            demo_pedal: 0.,
+            demo_origin: None,
+            demo_skip: 0,
             soft: 0.,
             sostenuto: false,
             expression: 1.,
@@ -208,9 +226,14 @@ impl Engine {
     fn refresh_dampers(&mut self) {
         let open = std::array::from_fn(|i| self.down[i] != 0 || self.caught[i]);
         for voice in &mut self.voices {
-            voice.damp(self.pedal, self.target.0[DAMPER], self.rate);
+            let pedal = if voice.demo {
+                self.demo_pedal.max(self.pedal)
+            } else {
+                self.pedal
+            };
+            voice.damp(pedal, self.target.0[DAMPER], self.rate);
         }
-        self.room.dampers(&open, self.pedal);
+        self.room.dampers(&open, self.pedal.max(self.demo_pedal));
     }
 
     // Preserve the stolen voice's instantaneous signal and slope by rendering
@@ -238,6 +261,34 @@ impl Engine {
         if !value.is_finite() || !delay.is_finite() {
             return;
         }
+        if matches!(kind, DEMO_ORIGIN | DEMO_RETIME) {
+            let mut origin = self.frame + self.fade_left as u64;
+            let retime = kind == DEMO_RETIME && self.demo_origin.is_some();
+            let mut replace = if retime { value as usize } else { usize::MAX };
+            // Pending messages are in reverse deadline order. Discard only
+            // the suffix being resent. An older attack or release waiting
+            // on the next audio block still belongs to the previous tempo.
+            self.pending.retain(|&(frame, e)| {
+                if !matches!(e.kind, DEMO | DEMO_PEDAL) {
+                    return true;
+                }
+                if replace > 0 {
+                    replace -= 1;
+                    return false;
+                }
+                origin = origin.max(frame);
+                true
+            });
+            // If audio was ahead of the UI, part of the replacement batch
+            // has already sounded. Don't repeat those events.
+            self.demo_skip = if retime { replace } else { 0 };
+            self.demo_origin = Some(origin);
+            return;
+        }
+        if self.demo_skip > 0 && delay > 0. && matches!(kind, DEMO | DEMO_PEDAL) {
+            self.demo_skip -= 1;
+            return;
+        }
         // Events received right after "all sound off" belong to the new
         // performance. Place them beyond the fade, in arrival order.
         let wait = if matches!(kind, PANIC | STOP_DEMO | PARAM) {
@@ -245,9 +296,21 @@ impl Engine {
         } else {
             self.fade_left as u64
         };
-        if delay > 0. || wait > 0 {
+        let mut deadline = self.frame + wait;
+        if delay > 0. {
+            let origin = self
+                .demo_origin
+                .filter(|_| matches!(kind, DEMO | DEMO_PEDAL));
+            let seconds = if origin.is_some() {
+                delay
+            } else {
+                delay.min(60.)
+            };
+            let frames = (f64::from(self.rate) * f64::from(seconds)).round() as u64;
+            deadline = deadline.max(origin.unwrap_or(self.frame).saturating_add(frames));
+        }
+        if deadline > self.frame {
             if self.pending.len() < self.pending.capacity() {
-                let deadline = self.frame + wait.max((self.rate * delay.min(60.)).round() as u64);
                 let index = self.pending.partition_point(|e| e.0 > deadline);
                 self.pending
                     .insert(index, (deadline, Event { delay: 0., ..event }));
@@ -314,6 +377,7 @@ impl Engine {
                 }
             }
             PEDAL => self.pedal = value.clamp(0., 1.),
+            DEMO_PEDAL => self.demo_pedal = value.clamp(0., 1.),
             SOFT => {
                 self.soft = value.clamp(0., 1.);
                 return;
@@ -353,8 +417,11 @@ impl Engine {
                 return;
             }
             STOP_DEMO | PANIC => {
+                self.demo_pedal = 0.;
+                self.demo_origin = None;
+                self.demo_skip = 0;
                 self.pending
-                    .retain(|(_, e)| kind != PANIC && e.kind != DEMO);
+                    .retain(|(_, e)| kind != PANIC && !matches!(e.kind, DEMO | DEMO_PEDAL));
                 if kind == PANIC {
                     if self.fade_left == 0 {
                         self.fade_left = self.tail.len();

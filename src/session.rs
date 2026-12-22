@@ -22,6 +22,7 @@ pub const ALL: u32 = 511;
 pub enum Dialog {
     Settings,
     Guide,
+    Sections,
     Presets,
     Remove(usize),
 }
@@ -34,6 +35,7 @@ struct Saved {
     mapping: Map,
     scores: Vec<Song>,
     last: usize,
+    original_count: usize,
     full: bool,
     accent: bool,
     click_volume: u8,
@@ -48,6 +50,8 @@ impl Default for Saved {
             mapping: Map::default(),
             scores: vec![],
             last: 0,
+            // Preferences written before the expanded library have no count.
+            original_count: 8,
             full: false,
             accent: true,
             click_volume: 60,
@@ -68,6 +72,7 @@ pub struct Session {
     pub library_page: usize,
     pub per_page: usize,
     pub player: Practice,
+    preview: Option<(usize, Practice)>,
     pub page: Page,
     pub preset: usize,
     pub patch: Patch,
@@ -137,7 +142,12 @@ impl Session {
         let original_count = library.len();
         saved.scores.retain_mut(|s| s.normalize().is_ok());
         library.append(&mut saved.scores);
-        let selected = saved.last.min(library.len() - 1);
+        let selected = if saved.last >= saved.original_count {
+            original_count.saturating_add(saved.last - saved.original_count)
+        } else {
+            saved.last
+        }
+        .min(library.len() - 1);
         let player = Practice::new(&library[selected], Hands::Both);
         let mut patch = Patch::default();
         for (i, x) in saved.params.iter().enumerate() {
@@ -149,6 +159,7 @@ impl Session {
             original_count,
             selected,
             player,
+            preview: None,
             page: Page {
                 systems: 2,
                 bars: 4,
@@ -201,16 +212,35 @@ impl Session {
     pub fn song(&self) -> &Song {
         &self.library[self.selected]
     }
-    pub fn filtered(&self) -> Vec<usize> {
-        self.library
+    pub fn previewing(&self) -> Option<usize> {
+        self.preview.as_ref().map(|(i, _)| *i)
+    }
+    /// Position in the filtered list for the Play button and layout changes.
+    /// Keep the stop button for a running preview on screen. Otherwise prefer
+    /// the score in practice if visible, then the first card on this page.
+    pub(crate) fn focused_card(&self, list: &[usize]) -> Option<usize> {
+        let start = self.library_page * self.per_page;
+        let focus = self.previewing().unwrap_or(self.selected);
+        list.get(start)?;
+        let offset = list[start..]
             .iter()
-            .enumerate()
-            .filter(|(i, s)| match self.filter {
+            .take(self.per_page)
+            .position(|&id| id == focus)
+            .unwrap_or(0);
+        Some(start + offset)
+    }
+    pub fn filtered(&self) -> Vec<usize> {
+        // Put the three long works first, without renumbering scores,
+        // saved selections or the hardware track buttons.
+        let featured = [8, 9, 10];
+        featured
+            .into_iter()
+            .chain((0..self.library.len()).filter(|i| !featured.contains(i)))
+            .filter(|&i| match self.filter {
                 0 => true,
-                5 => *i >= self.original_count,
-                _ => s.level == self.filter,
+                5 => i >= self.original_count,
+                _ => self.library[i].level == self.filter,
             })
-            .map(|(i, _)| i)
             .collect()
     }
     pub fn imported(&self, id: usize) -> bool {
@@ -228,6 +258,7 @@ impl Session {
             params: self.patch.0,
             mapping: self.mapping.clone(),
             last: self.selected,
+            original_count: self.original_count,
             scores: self.library[self.original_count..].to_owned(),
             full: self.full,
             accent: self.accent,
@@ -316,17 +347,31 @@ impl Session {
             }
         }
         // Demo scheduling keeps its own sample-clock look-ahead.
-        self.advance_score(
-            io,
-            if self.player.listening {
-                delta
-            } else {
-                clock.remaining
-            },
-        );
+        if let Some((index, preview)) = &mut self.preview {
+            preview.update(delta, self.library[*index].bpm, &mut self.events);
+            for e in self.events.drain(..) {
+                io.send(e);
+            }
+            if !preview.listening {
+                self.preview = None;
+                self.changed |= MAIN;
+                if self.metro {
+                    self.click(io);
+                }
+            }
+        } else {
+            self.advance_score(
+                io,
+                if self.player.listening {
+                    delta
+                } else {
+                    clock.remaining
+                },
+            );
+        }
         if self.metro {
             let beat = (((self.elapsed - self.tick_start) * self.click_rate() as f64 / 60.) as u64
-                % self.song().meter[0] as u64) as u8;
+                % self.song().beats() as u64) as u8;
             if beat != self.beat {
                 self.beat = beat;
                 self.changed |= TRANSPORT;
@@ -344,6 +389,7 @@ impl Session {
                 self.player.listening,
                 self.player.current_tick() / self.song().bar(),
             );
+            self.player.steady = self.metro;
             self.player.update(delta, self.bpm, &mut self.events);
             for e in self.events.drain(..) {
                 io.send(e);
@@ -357,6 +403,11 @@ impl Session {
                 )
             {
                 self.changed |= SHEET | KEYS | TRANSPORT;
+                if self.dialog == Some(Dialog::Sections)
+                    && before.3 != self.player.current_tick() / self.song().bar()
+                {
+                    self.changed |= MODAL;
+                }
             }
             if self.player.running && self.elapsed - self.last_playhead > 1. / 24. {
                 self.changed |= SHEET;
@@ -473,7 +524,7 @@ impl Session {
         self.performance(io, event);
     }
     fn click_rate(&self) -> f32 {
-        self.bpm as f32 * self.song().meter[1] as f32 / 4.
+        self.bpm as f32 * self.song().beats() as f32 * music::Q as f32 / self.song().bar() as f32
     }
     fn click_mix(&self, io: &Backend) {
         io.send(Event::new(
@@ -489,17 +540,17 @@ impl Session {
         // the tempo control partway through a beat.
         self.tick_start =
             self.elapsed - (self.elapsed - self.tick_start) * old as f64 / self.bpm as f64;
-        if self.metro {
+        if self.metro && self.preview.is_none() {
             io.send(Event::new(
                 dsp::CLOCK,
-                self.song().meter[0],
+                self.song().beats(),
                 self.click_rate(),
             ));
         }
     }
     fn click(&mut self, io: &Backend) {
         let phase = if self.player.running || self.player.listening {
-            self.player.tick.rem_euclid(self.song().bar() as f64) * self.song().meter[0] as f64
+            self.player.tick.rem_euclid(self.song().bar() as f64) * self.song().beats() as f64
                 / self.song().bar() as f64
         } else {
             0.
@@ -507,11 +558,11 @@ impl Session {
         self.tick_start = self.elapsed - phase * 60. / self.click_rate() as f64;
         self.beat = phase.floor() as u8;
         io.send(Event::new(dsp::CLOCK, 0, 0.));
-        if self.metro {
+        if self.metro && self.preview.is_none() {
             self.click_mix(io);
             io.send(Event::new(
                 dsp::CLOCK,
-                self.song().meter[0],
+                self.song().beats(),
                 self.click_rate(),
             ));
             io.send(Event::new(dsp::CLOCK_POSITION, 0, phase as f32));
@@ -519,6 +570,9 @@ impl Session {
     }
     fn stop(&mut self, io: &Backend) {
         io.send(Event::new(dsp::STOP_DEMO, 0, 0.));
+        if self.preview.take().is_some() && self.metro {
+            self.click(io);
+        }
         if self.player.listening {
             self.player.listen();
         }
@@ -541,6 +595,21 @@ impl Session {
             return;
         }
         self.changed |= ALL;
+        if self.preview.is_some()
+            && matches!(
+                action,
+                Tab(_)
+                    | Settings
+                    | Guide
+                    | Presets
+                    | Import
+                    | Remove(_)
+                    | LibraryPage(_)
+                    | Filter(_)
+            )
+        {
+            self.stop(io);
+        }
         if matches!(action, Settings | Guide | Presets) {
             // A modal temporarily blocks grading. Resume on the next target.
             self.player.running = false;
@@ -562,9 +631,30 @@ impl Session {
             Settings => self.dialog = Some(Dialog::Settings),
             Guide => self.dialog = Some(Dialog::Guide),
             Presets => self.dialog = Some(Dialog::Presets),
+            Sections => {
+                self.player.running = false;
+                self.dialog = Some(Dialog::Sections);
+            }
+            Passage { bar, listen } => {
+                self.dialog = None;
+                self.action(io, Seek(bar * self.song().bar()));
+                if listen {
+                    self.action(io, Listen);
+                }
+            }
             Close => {
                 self.dialog = None;
                 self.learn = None;
+            }
+            Preview(i) => {
+                let playing = self.previewing() == Some(i);
+                self.stop(io);
+                if !playing && let Some(song) = self.library.get(i) {
+                    let mut preview = Practice::new(song, music::practice::Hands::Both);
+                    preview.listen();
+                    self.preview = Some((i, preview));
+                    io.send(Event::new(dsp::CLOCK, 0, 0.));
+                }
             }
             Choose(i) => {
                 self.stop(io);
@@ -599,7 +689,9 @@ impl Session {
             Tap => {
                 let interval = self.elapsed - self.last_tap;
                 if (0.22..=2.1).contains(&interval) {
-                    self.tempo(io, (60. / interval).round() as u16);
+                    let quarters = self.song().bar() as f64
+                        / (music::Q * u32::from(self.song().beats())) as f64;
+                    self.tempo(io, (quarters * 60. / interval).round() as u16);
                     self.click(io);
                 } else {
                     self.notice("Tap again to set the tempo");
@@ -623,6 +715,12 @@ impl Session {
                 self.accent = !self.accent;
                 self.click_mix(io);
                 self.save_later();
+            }
+            Listen if self.tab == crate::control::Tab::Library => {
+                let list = self.filtered();
+                if let Some(index) = self.focused_card(&list) {
+                    self.action(io, Preview(list[index]));
+                }
             }
             Listen => {
                 if self.player.listening {
@@ -674,6 +772,7 @@ impl Session {
             Panic => self.silence(io),
             Octave(d) => self.octave = (self.octave + d).clamp(-2, 2),
             Import => io.import(),
+            Songbook => io.songbook(),
             Remove(i) => {
                 if self.imported(i) {
                     self.dialog = Some(Dialog::Remove(i));
@@ -768,6 +867,55 @@ impl Session {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn library_play_follows_visible_cards_across_filters_and_resize() {
+        let mut s = Session {
+            tab: Tab::Library,
+            ..Default::default()
+        };
+        let cards = s.filtered();
+        assert_eq!(cards[s.focused_card(&cards).unwrap()], s.selected);
+        s.filter = 4;
+        let advanced = s.filtered();
+        assert_eq!(s.focused_card(&advanced), Some(0));
+        assert_eq!(s.library[advanced[0]].level, 4);
+        s.filter = 5;
+        assert_eq!(s.focused_card(&s.filtered()), None);
+
+        s.filter = 0;
+        s.library_page = 1;
+        assert_eq!(s.focused_card(&cards), Some(8));
+        let id = cards[14];
+        s.preview = Some((
+            id,
+            Practice::new(&s.library[id], music::practice::Hands::Both),
+        ));
+        for (w, h) in [(390., 844.), (768., 1024.), (1440., 900.)] {
+            crate::ui::Layout::new(w, h, 1.).configure(&mut s);
+            assert_eq!(s.library_page, 14 / s.per_page);
+            assert_eq!(s.focused_card(&cards), Some(14));
+        }
+    }
+
+    #[test]
+    fn saved_imports_follow_new_originals_without_losing_selection() {
+        let mut score = music::originals().remove(0);
+        score.title = "My arrangement".into();
+        let legacy = serde_json::json!({"scores": [score], "last": 8});
+        let session = Session::from_saved(serde_json::from_value(legacy).unwrap());
+        assert!(session.imported(session.selected));
+        assert_eq!(session.song().title, "My arrangement");
+        let new = Saved {
+            last: 8,
+            original_count: 16,
+            ..Default::default()
+        };
+        assert_eq!(
+            Session::from_saved(new).song().title,
+            "Where the River Turns"
+        );
+    }
 
     #[test]
     fn delayed_frames_grade_each_midi_strike_at_its_own_time() {

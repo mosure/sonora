@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>Barefoot</work-title></work>
+  <identification>
+    <creator type="composer">Sonora Originals</creator>
+    <miscellaneous>
+      <miscellaneous-field name="style">Five-beat dance</miscellaneous-field>
+      <miscellaneous-field name="difficulty">Easy</miscellaneous-field>
+      <miscellaneous-field name="tonic">F</miscellaneous-field>
+      <miscellaneous-field name="tip">Count three then two. In bar 9, let the bass turn the steps around to two then three.</miscellaneous-field>
+    </miscellaneous>
+  </identification>
+  <part-list>
+    <score-part id="P1"><part-name>Piano</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>48</divisions>
+        <key><fifths>-1</fifths><mode>major</mode></key>
+        <time><beats>5</beats><beat-type>4</beat-type></time>
+        <staves>2</staves>
+        <part-symbol>brace</part-symbol>
+        <clef number="1"><sign>G</sign><line>2</line></clef>
+        <clef number="2"><sign>F</sign><line>4</line></clef>
+      </attributes>
+      <direction placement="above">
+        <direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>88</per-minute></metronome></direction-type>
+        <staff>1</staff><sound tempo="88"/>
+      </direction>
+      <sound tempo="79.279"><offset>0</offset></sound>
+      <sound tempo="87.129"><offset>48</offset></sound>
+      <sound tempo="85.437"><offset>96</offset></sound>
+      <sound tempo="80.000"><offset>144</offset></sound>
+      <sound tempo="83.810"><offset>192</offset></sound>
+      <direction placement="above"><direction-type><words font-style="italic">Three, then two</words></direction-type><staff>1</staff></direction>
+      <direction placement="below"><direction-type><dynamics><mp/></dynamics></direction-type><staff>1</staff></direction>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="64.44"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="66.67"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="64.44"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="58.89"><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="61.11"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="48.89"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="46.67"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="46.67"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="2">
+      <sound tempo="86.275"><offset>0</offset></sound>
+      <note dynamics="66.67"><pitch><step>G</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note><rest/><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="57.78"><pitch><step>E</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="55.56"><pitch><step>F</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="44.44"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="42.22"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="42.22"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="3">
+      <sound tempo="89.796"><offset>0</offset></sound>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="64.44"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="67.78"><pitch><step>D</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="67.78"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="71.11"><pitch><step>B</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="50.00"><pitch><step>D</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="47.78"><pitch><step>A</step><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="47.78"><pitch><step>G</step><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="4">
+      <sound tempo="80.000"><offset>0</offset></sound>
+      <note dynamics="68.89"><pitch><step>C</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="63.33"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="61.11"><pitch><step>G</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="45.56"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="43.33"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="43.33"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="5">
+      <sound tempo="88.889"><offset>0</offset></sound>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="66.67"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="70.00"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="63.33"><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="66.67"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="51.11"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="48.89"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="48.89"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="6">
+      <note dynamics="70.00"><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">begin</beam></note>
+      <note dynamics="66.67"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">end</beam></note>
+      <note dynamics="71.11"><pitch><step>D</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="72.22"><pitch><step>C</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="51.11"><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="48.89"><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="48.89"><pitch><step>D</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="7">
+      <sound tempo="86.275"><offset>0</offset></sound>
+      <note dynamics="71.11"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="66.67"><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="65.56"><pitch><step>F</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="60.00"><pitch><step>D</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="62.22"><pitch><step>E</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="45.56"><pitch><step>G</step><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="43.33"><pitch><step>D</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="43.33"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="8">
+      <sound tempo="83.810"><offset>0</offset></sound>
+      <sound tempo="77.193"><offset>96</offset></sound>
+      <sound tempo="73.333"><offset>144</offset></sound>
+      <sound tempo="64.706"><offset>192</offset></sound>
+      <direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction>
+      <note dynamics="64.44"><pitch><step>F</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note><rest/><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="52.22"><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <note dynamics="43.33"><pitch><step>F</step><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="41.11"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note><rest/><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="9">
+      <sound tempo="84.615"><offset>0</offset></sound>
+      <sound tempo="90.722"><offset>48</offset></sound>
+      <sound tempo="84.615"><offset>96</offset></sound>
+      <sound tempo="90.722"><offset>144</offset></sound>
+      <sound tempo="89.796"><offset>192</offset></sound>
+      <direction placement="above"><direction-type><words font-style="italic">Two, then three</words></direction-type><staff>1</staff></direction>
+      <direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction>
+      <note><rest/><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="50.00"><pitch><step>A</step><octave>4</octave></pitch><duration>144</duration><voice>1</voice><type>half</type><dot/><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="63.33"><pitch><step>D</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="58.89"><pitch><step>F</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>eighth</type><staff>2</staff><beam number="1">begin</beam></note>
+      <note dynamics="54.44"><pitch><step>G</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>eighth</type><staff>2</staff><beam number="1">end</beam></note>
+      <note dynamics="56.67"><pitch><step>A</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="10">
+      <note><rest/><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="48.89"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>144</duration><voice>1</voice><type>half</type><dot/><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="60.00"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="57.78"><pitch><step>E</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>eighth</type><staff>2</staff><beam number="1">begin</beam></note>
+      <note dynamics="54.44"><pitch><step>F</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>eighth</type><staff>2</staff><beam number="1">end</beam></note>
+      <note dynamics="57.78"><pitch><step>G</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="57.78"><pitch><step>E</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="11">
+      <sound tempo="88.889"><offset>0</offset></sound>
+      <note><rest/><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="51.11"><pitch><step>A</step><octave>4</octave></pitch><duration>144</duration><voice>1</voice><type>half</type><dot/><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="65.56"><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="62.22"><pitch><step>D</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>eighth</type><staff>2</staff><beam number="1">begin</beam></note>
+      <note dynamics="57.78"><pitch><step>E</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>eighth</type><staff>2</staff><beam number="1">end</beam></note>
+      <note dynamics="60.00"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="57.78"><pitch><step>A</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="12">
+      <sound tempo="83.810"><offset>0</offset></sound>
+      <note dynamics="60.00"><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="58.89"><pitch><step>E</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="57.78"><pitch><step>C</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="62.22"><pitch><step>D</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">begin</beam></note>
+      <note dynamics="60.00"><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">end</beam></note>
+      <note dynamics="63.33"><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">begin</beam></note>
+      <note dynamics="61.11"><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">end</beam></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="54.44"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="52.22"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="52.22"><pitch><step>C</step><octave>3</octave></pitch><duration>144</duration><voice>2</voice><type>half</type><dot/><staff>2</staff></note>
+    </measure>
+    <measure number="13">
+      <sound tempo="90.722"><offset>0</offset></sound>
+      <direction placement="below"><direction-type><dynamics><mp/></dynamics></direction-type><staff>1</staff></direction>
+      <note dynamics="71.11"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>F</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>D</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="46.67"><pitch><step>D</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="44.44"><pitch><step>A</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="44.44"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="44.44"><pitch><step>A</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="14">
+      <sound tempo="91.667"><offset>0</offset></sound>
+      <note dynamics="75.56"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="71.11"><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="70.00"><pitch><step>E</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="66.67"><pitch><step>D</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="51.11"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="48.89"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="48.89"><pitch><step>E</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="48.89"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="15">
+      <sound tempo="89.796"><offset>0</offset></sound>
+      <note dynamics="76.67"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="73.33"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="71.11"><pitch><step>F</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>E</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="52.22"><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="50.00"><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="50.00"><pitch><step>D</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="50.00"><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="16">
+      <sound tempo="83.810"><offset>0</offset></sound>
+      <sound tempo="86.275"><offset>48</offset></sound>
+      <sound tempo="83.810"><offset>96</offset></sound>
+      <sound tempo="80.000"><offset>144</offset></sound>
+      <sound tempo="68.750"><offset>192</offset></sound>
+      <note dynamics="72.22"><pitch><step>D</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="67.78"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="65.56"><pitch><step>G</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note><rest/><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="48.89"><pitch><step>G</step><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="46.67"><pitch><step>D</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="46.67"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="46.67"><pitch><step>E</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="17">
+      <sound tempo="86.275"><offset>0</offset></sound>
+      <direction placement="above"><direction-type><words font-style="italic">Almost whispered</words></direction-type><staff>1</staff></direction>
+      <direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction>
+      <note><rest measure="yes"/><duration>240</duration><voice>1</voice><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="60.00"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="57.78"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="57.78"><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="57.78"><pitch><step>A</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="18">
+      <sound tempo="84.615"><offset>0</offset></sound>
+      <note><rest measure="yes"/><duration>240</duration><voice>1</voice><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="55.56"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>E</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="19">
+      <sound tempo="89.796"><offset>0</offset></sound>
+      <direction placement="below"><direction-type><dynamics><mp/></dynamics></direction-type><staff>1</staff></direction>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="72.22"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="71.11"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="65.56"><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="55.56"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>F</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="20">
+      <sound tempo="90.722"><offset>0</offset></sound>
+      <note dynamics="72.22"><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="71.11"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">begin</beam></note>
+      <note dynamics="68.89"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">end</beam></note>
+      <note dynamics="72.22"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="73.33"><pitch><step>E</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="74.44"><pitch><step>D</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="52.22"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="50.00"><pitch><step>E</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="50.00"><pitch><step>G</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="21">
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="73.33"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="75.56"><pitch><step>D</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="74.44"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="68.89"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="71.11"><pitch><step>B</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="55.56"><pitch><step>D</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>A</step><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="53.33"><pitch><step>G</step><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="22">
+      <sound tempo="83.019"><offset>0</offset></sound>
+      <note dynamics="74.44"><pitch><step>C</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="66.67"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="64.44"><pitch><step>G</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="48.89"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="46.67"><pitch><step>G</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="46.67"><pitch><step>E</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+    </measure>
+    <measure number="23">
+      <sound tempo="83.810"><offset>0</offset></sound>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="61.11"><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="63.33"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="61.11"><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="55.56"><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="57.78"><pitch><step>F</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="46.67"><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="44.44"><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="44.44"><pitch><step>D</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="24">
+      <sound tempo="79.279"><offset>0</offset></sound>
+      <direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction>
+      <note dynamics="63.33"><pitch><step>D</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <note dynamics="57.78"><pitch><step>F</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="55.56"><pitch><step>E</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="43.33"><pitch><step>G</step><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="41.11"><pitch><step>D</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note dynamics="41.11"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="25">
+      <sound tempo="83.810"><offset>0</offset></sound>
+      <sound tempo="80.734"><offset>48</offset></sound>
+      <sound tempo="75.862"><offset>96</offset></sound>
+      <sound tempo="71.545"><offset>144</offset></sound>
+      <sound tempo="66.667"><offset>192</offset></sound>
+      <note><rest/><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="48.89"><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>
+      <note dynamics="51.11"><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="50.00"><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note><rest/><duration>96</duration><voice>1</voice><type>half</type><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>144</offset><staff>2</staff></direction>
+      <note dynamics="37.78"><pitch><step>F</step><octave>2</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="35.56"><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>
+      <note><rest/><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+    </measure>
+    <measure number="26">
+      <sound tempo="67.176"><offset>0</offset></sound>
+      <direction placement="below"><direction-type><dynamics><pp/></dynamics></direction-type><staff>1</staff></direction>
+      <note><rest/><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="43.33"><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+      <note dynamics="41.11"><pitch><step>F</step><octave>4</octave></pitch><duration>144</duration><voice>1</voice><type>half</type><dot/><staff>1</staff></note>
+      <backup><duration>240</duration></backup>
+      <direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><offset>0</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="change" line="yes"/></direction-type><offset>96</offset><staff>2</staff></direction>
+      <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><offset>240</offset><staff>2</staff></direction>
+      <note dynamics="35.56"><pitch><step>C</step><octave>3</octave></pitch><duration>96</duration><voice>2</voice><type>half</type><staff>2</staff></note>
+      <note dynamics="33.33"><pitch><step>F</step><octave>3</octave></pitch><duration>144</duration><voice>2</voice><type>half</type><dot/><staff>2</staff></note>
+      <barline location="right"><bar-style>light-heavy</bar-style></barline>
+    </measure>
+  </part>
+</score-partwise>

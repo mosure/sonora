@@ -24,6 +24,8 @@ pub fn load(filename: &str, bytes: &[u8]) -> Result<Song, String> {
         level: 0,
         bpm: 90,
         meter: [4, 4],
+        key: KeySignature::default(),
+        edition: Edition::default(),
         notes: vec![],
     };
     if bytes.starts_with(b"MThd") {
@@ -129,6 +131,9 @@ fn midi(song: &mut Song, data: &[u8]) -> Result<(), String> {
                         song.meter = [num, 1 << den];
                     }
                 }
+                Kind::Meta(Meta::KeySignature(fifths, minor)) if time == 0 => {
+                    song.key = KeySignature::new(fifths, minor);
+                }
                 Kind::Midi { channel, message } if channel.as_int() != 9 => {
                     let (key, v) = match message {
                         Msg::NoteOn { key, vel } => (key.as_int(), vel.as_int()),
@@ -216,6 +221,12 @@ fn music_xml(song: &mut Song, xml: &str) -> Result<(), String> {
         .and_then(|t| t.parse::<f32>().ok())
     {
         song.bpm = bpm.round() as u16;
+    }
+    if let Some(key) = root.descendants().find(|n| n.has_tag_name("key")) {
+        song.key = KeySignature::new(
+            text(key, "fifths").parse().unwrap_or(0),
+            text(key, "mode") == "minor",
+        );
     }
     if let Some(time) = root.descendants().find(|n| n.has_tag_name("time")) {
         song.meter = [
@@ -358,7 +369,7 @@ mod tests {
         let bytes = zip.finish().unwrap().into_inner();
         let loaded = load("Study.mxl", &bytes).unwrap();
         assert_eq!(loaded.title, "Driftwood");
-        assert_eq!(loaded.bars(), 24);
+        assert_eq!(loaded.bars(), originals()[4].bars());
         assert_eq!(loaded.notes, originals()[4].notes);
         assert!(load("bad.mxl", &bytes[..100]).is_err());
     }

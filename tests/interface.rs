@@ -53,6 +53,7 @@ fn controls_are_reachable_on_mobile_laptop_and_high_dpi() {
             (Tab::Practice, Some(Dialog::Settings)),
             (Tab::Practice, Some(Dialog::Presets)),
             (Tab::Practice, Some(Dialog::Guide)),
+            (Tab::Practice, Some(Dialog::Sections)),
         ] {
             s.tab = tab;
             s.dialog = dialog;
@@ -78,12 +79,27 @@ fn controls_are_reachable_on_mobile_laptop_and_high_dpi() {
             } else {
                 match tab {
                     Tab::Practice => {
-                        for a in [Action::Listen, Action::Metro, Action::Timed, Action::Hands] {
+                        for a in [
+                            Action::Listen,
+                            Action::Metro,
+                            Action::Timed,
+                            Action::Hands,
+                            Action::Sections,
+                        ] {
                             assert!(controls.contains(&a), "{a:?} missing at {width}x{height}");
                         }
                     }
                     Tab::Studio => assert!(controls.contains(&Action::Learn(0))),
-                    Tab::Library => assert!(controls.contains(&Action::Import)),
+                    Tab::Library => {
+                        for a in [
+                            Action::Import,
+                            Action::Songbook,
+                            Action::Preview(8),
+                            Action::Choose(8),
+                        ] {
+                            assert!(controls.contains(&a));
+                        }
+                    }
                 }
             }
         }
@@ -96,6 +112,33 @@ fn changing_layout_preserves_targets_and_pages_through_every_piece() {
     for i in 0..s.library.len() {
         s.selected = i;
         s.player = Practice::new(s.song(), Hands::Both);
+        let keyboard = Keyboard::new(&s, 508., 190.);
+        for note in &s.song().notes {
+            assert!(
+                (keyboard.first..=keyboard.last).contains(&note.key),
+                "{} missing {}",
+                s.song().title,
+                note.key
+            );
+        }
+        for (key, bounds) in keyboard.keys(true).chain(keyboard.keys(false)) {
+            let (x, y) = bounds.mid();
+            assert!(x > 0. && x < 508.);
+            assert_eq!(
+                keyboard
+                    .hit(
+                        x,
+                        if matches!(key % 12, 1 | 3 | 6 | 8 | 10) {
+                            y
+                        } else {
+                            bounds.y + bounds.h * 0.8
+                        }
+                    )
+                    .unwrap()
+                    .0,
+                key
+            );
+        }
         let count = s.player.goals.len();
         for n in 0..count {
             let target = s.player.target().to_owned();

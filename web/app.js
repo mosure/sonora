@@ -253,6 +253,12 @@ globalThis.sonora = {
   },
   changeOutput, changeMidi, lightPads,
   openFile() { file.click() },
+  downloadSongbook() {
+    const link = document.createElement('a')
+    link.href = './sonora-songbook.pdf'
+    link.download = 'sonora-songbook.pdf'
+    link.click()
+  },
   readStore() { try { return localStorage.getItem(storageKey) } catch { return null } },
   saveStore(v) { try { localStorage.setItem(storageKey, v); return true } catch { return false } }
 }

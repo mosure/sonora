@@ -64,7 +64,7 @@ jobs:
       - name: Check the site and both WebAssembly modules
         working-directory: dist
         run: |
-          for asset in index.html app.js piano.js worklet.js decode.js grand.bank mark.svg; do
+          for asset in index.html app.js piano.js worklet.js decode.js grand.bank mark.svg sonora-songbook.pdf; do
             test -s "$asset"
           done
           node --input-type=module <<'JS'

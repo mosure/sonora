@@ -2,7 +2,7 @@
 use super::{draw::*, icons::Icon};
 use crate::{
     control::{Action, Tab},
-    music::{self, E, Note, Q, practice::Grade},
+    music::{E, Note, Q, Spelling, notation::Group, practice::Grade},
     session::Session,
 };
 use tiny_skia::PathBuilder;
@@ -12,15 +12,12 @@ const WRONG: u32 = 0xbf4340;
 const GUIDE: u32 = 0xdf652b;
 const HAIR: u32 = 0xdcd7cd;
 
-fn diatonic(key: u8) -> i32 {
-    (i32::from(key) / 12 - 1) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][key as usize % 12]
-}
-fn sharp(key: u8) -> bool {
-    matches!(key % 12, 1 | 3 | 6 | 8 | 10)
-}
-fn note_y(n: &Note, top: f32, sp: f32) -> f32 {
-    let step = if n.bass { 26 } else { 38 };
-    top + (step - diatonic(n.key)) as f32 * sp / 2.
+fn accidental(alter: i8) -> u32 {
+    match alter {
+        -1 => 0xe260,
+        1 => 0xe262,
+        _ => 0xe261,
+    }
 }
 fn brace(c: &mut Canvas, x: f32, y: f32, h: f32) {
     for dir in [-1., 1.] {
@@ -116,127 +113,196 @@ impl Staff {
                 / self.duration as f32
     }
 
-    fn voices(&self, c: &mut Canvas, s: &Session, notes: &[Note], bass: bool) {
+    fn y(&self, pitch: Spelling, bass: bool) -> f32 {
+        let top_step = if bass { 26 } else { 38 };
+        self.top + (top_step - pitch.position()) as f32 * self.sp * 0.5
+    }
+
+    fn rest(&self, c: &mut Canvas, g: &Group) {
         let sp = self.sp;
-        let top = self.top;
-        let bottom = top + 4. * sp;
-        let hand: Vec<_> = notes.iter().filter(|n| n.bass == bass).collect();
-        if hand.is_empty() {
+        if g.len == self.duration {
             c.glyph(
                 self.bar_x + self.bar_w * 0.5 - 0.6 * sp,
-                top + sp,
+                self.top + sp,
                 0xe4e3,
                 4. * sp,
                 0x625f5a,
             );
             return;
         }
-        let chords: Vec<_> = hand.chunk_by(|a, b| a.start == b.start).collect();
-        let mut beam: Option<(f32, f32, u32, bool)> = None;
-        let mut alterations = [false; 100];
-        let mut prev = self.start;
-        for (i, group) in chords.iter().enumerate() {
-            let first = group[0];
-            let t = first.start;
-            let x = self.x(t);
-            let y0 = note_y(first, top, sp);
-            let y1 = note_y(group.last().unwrap(), top, sp);
-            if t > prev + Q / 8 {
-                let len = t - prev;
-                let rest = if len >= Q * 2 {
-                    0xe4e4
-                } else if len >= Q {
-                    0xe4e5
-                } else if len >= E {
-                    0xe4e6
-                } else {
-                    0xe4e7
-                };
-                c.glyph(
-                    self.x(prev) - 0.4 * sp,
-                    top + 2. * sp,
-                    rest,
-                    4. * sp,
-                    0x625f5a,
-                );
+        let id = if g.len >= Q * 4 {
+            0xe4e3
+        } else if g.len >= Q * 2 {
+            0xe4e4
+        } else if g.len >= Q {
+            0xe4e5
+        } else if g.len >= E {
+            0xe4e6
+        } else {
+            0xe4e7
+        };
+        let x = self.x(g.start);
+        let y = self.top + if id == 0xe4e3 { sp } else { 2. * sp };
+        c.glyph(x - 0.5 * sp, y, id, 4. * sp, 0x625f5a);
+        if g.dotted() {
+            c.dot(x + sp, y - 0.5 * sp, sp * 0.15, INK);
+        }
+    }
+
+    fn tie(&self, c: &mut Canvas, a: f32, b: f32, y: f32, sign: f32, color: u32) {
+        if b <= a {
+            return;
+        }
+        let h = self.sp * sign;
+        let y = y + 0.34 * h;
+        let d = (b - a) * 0.25;
+        let mut p = PathBuilder::new();
+        p.move_to(a, y);
+        p.cubic_to(a + d, y + h, b - d, y + h, b, y);
+        p.cubic_to(b - d, y + 0.79 * h, a + d, y + 0.79 * h, a, y);
+        c.fill(p.finish(), color);
+    }
+
+    fn voices(&self, c: &mut Canvas, s: &Session, bass: bool) {
+        let sp = self.sp;
+        let song = s.song();
+        let mut alterations: [i8; 70] = std::array::from_fn(|i| song.key.alter(i % 7));
+        let bar = self.start / self.duration;
+        let groups = song.staff(bar, bass);
+        let y = |n: &Note| self.y(song.spelling(n), bass);
+        for run in groups.chunk_by(|a, _| a.right > 0) {
+            if run[0].notes.is_empty() {
+                self.rest(c, &run[0]);
+                continue;
             }
-            prev = t + first.len;
-            let pair = first.len <= E
-                && t.is_multiple_of(first.len * 2)
-                && beam.is_none()
-                && chords
-                    .get(i + 1)
-                    .is_some_and(|next| next[0].len == first.len && next[0].start == t + first.len);
-            let mut up = (y0 + y1) * 0.5 > top + 1.95 * sp;
-            if pair {
-                up = (y0 + note_y(chords[i + 1][0], top, sp)) * 0.5 > top + 1.95 * sp;
-            }
-            if let Some((_, _, _, u)) = beam {
-                up = u;
-            }
-            let color = note_color(s, first);
+            let first = &run[0];
+            let last = run.last().unwrap();
+            let low = |g: &Group| y(g.notes[0]);
+            let high = |g: &Group| y(g.notes.last().unwrap());
+            let mid = |g: &Group| (low(g) + high(g)) * 0.5;
+            let up = run.iter().map(mid).sum::<f32>() / run.len() as f32 > self.top + 2. * sp;
             let sign = if up { 1. } else { -1. };
-            let sx = x + sign * 0.548 * sp;
-            let sy = if up { y0 - 0.15 * sp } else { y1 + 0.15 * sp };
-            let tip = if up { y1 - 3.25 * sp } else { y0 + 3.25 * sp };
-            if first.len < 4 * Q {
-                c.line(sx, sy, sx, tip, color, sp * 0.13);
-                if let Some((px, py, col, _)) = beam.take() {
-                    for level in 0..if first.len < E { 2 } else { 1 } {
-                        let a = level as f32 * sign * sp * 0.76;
-                        let b = a + sign * 0.47 * sp;
+            // Fit a single shallow beam, lifting it as needed to clear
+            // the inside notes of a broken chord or octave.
+            let span = (self.x(last.start) - self.x(first.start)).max(1.);
+            let rise = ((mid(last) - mid(first)) * 0.45).clamp(-0.84 * sp, 0.84 * sp);
+            let offset = |g: &Group| (self.x(g.start) - self.x(first.start)) * rise / span;
+            let base = run
+                .iter()
+                .map(|g| {
+                    let edge = if up { high(g) } else { low(g) };
+                    sign * (edge - offset(g)) - 3.25 * sp
+                })
+                .fold(f32::INFINITY, f32::min)
+                * sign;
+            for (index, g) in run.iter().enumerate() {
+                let x = self.x(g.start);
+                let sx = x + sign * 0.548 * sp;
+                let sy = if up {
+                    low(g) - 0.15 * sp
+                } else {
+                    high(g) + 0.15 * sp
+                };
+                let tip = base + offset(g);
+                let col = note_color(s, g.notes[0]);
+                if g.len < 4 * Q {
+                    c.line(sx, sy, sx, tip, col, (sp * 0.13).max(0.95));
+                }
+                if run.len() > 1 {
+                    let beam = |c: &mut Canvas, level: u8, dx: f32| {
+                        let a = level as f32 * sign * sp * 0.77;
+                        let b = a + sign * sp * 0.47;
+                        let end = tip + dx * rise / span;
                         c.poly(
-                            &[(px, py + a), (sx, tip + a), (sx, tip + b), (px, py + b)],
+                            &[
+                                (sx, tip + a),
+                                (sx + dx, end + a),
+                                (sx + dx, end + b),
+                                (sx, tip + b),
+                            ],
                             col,
                             0.,
                         );
-                    }
-                } else if pair {
-                    beam = Some((sx, tip, color, up));
-                } else if first.len < Q {
-                    let flag = 0xe240 + u32::from(!up) + if first.len < E { 2 } else { 0 };
-                    c.glyph(sx, tip, flag, 4. * sp, color);
-                }
-            }
-            let mut last = None;
-            for &n in *group {
-                let step = diatonic(n.key) as usize;
-                let y = note_y(n, top, sp);
-                let shift = if last == Some(step.wrapping_sub(1)) {
-                    sign * sp
-                } else {
-                    0.
-                };
-                let x = x + shift;
-                let col = note_color(s, n);
-                ledger(c, x, top, y, sp);
-                if alterations[step] != sharp(n.key) {
-                    c.glyph(
-                        x - 1.9 * sp,
-                        y,
-                        if sharp(n.key) { 0xe262 } else { 0xe261 },
-                        sp * 3.75,
-                        col,
-                    );
-                    alterations[step] = sharp(n.key);
-                }
-                let (head, w) = if n.len >= Q * 4 {
-                    (0xe0a2, 0.85)
-                } else if n.len >= Q * 2 {
-                    (0xe0a3, 0.59)
-                } else {
-                    (0xe0a4, 0.59)
-                };
-                c.glyph(x - w * sp, y, head, sp * 4., col);
-                if [E + E / 2, Q + E, 3 * Q].contains(&n.len) {
-                    let dy = if ((bottom - y) / sp * 2.).round() as i32 % 2 == 0 {
-                        -sp * 0.5
-                    } else {
-                        0.
                     };
-                    c.dot(x + 1.08 * sp, y + dy, sp * 0.16, col);
+                    if let Some(next) = run.get(index + 1) {
+                        for level in 0..g.right {
+                            beam(c, level, self.x(next.start) - x);
+                        }
+                    }
+                    if g.flags() == 2 && g.left.max(g.right) == 1 {
+                        beam(c, 1, if g.left == 0 { sp } else { -sp });
+                    }
+                } else if g.flags() > 0 {
+                    let flag = 0xe240 + u32::from(!up) + if g.flags() == 2 { 2 } else { 0 };
+                    c.glyph(sx, tip, flag, 4. * sp, col);
                 }
-                last = Some(step);
+                let mut previous: Option<usize> = None;
+                let mut last_accidental: Option<usize> = None;
+                for i in 0..g.notes.len() {
+                    let j = if up { i } else { g.notes.len() - 1 - i };
+                    let n = g.notes[j];
+                    let p = song.spelling(n);
+                    let step = p.position() as usize;
+                    let y = self.y(p, bass);
+                    let adjacent = previous.is_some_and(|v| v.abs_diff(step) == 1);
+                    let x = x + if adjacent { sign * 1.05 * sp } else { 0. };
+                    previous = (!adjacent).then_some(step);
+                    let col = note_color(s, n);
+                    ledger(c, x, self.top, y, sp);
+                    if n.start == g.start && alterations[step] != p.alter {
+                        let gap = if last_accidental.is_some_and(|v| v.abs_diff(step) < 6) {
+                            2.86
+                        } else {
+                            1.86
+                        };
+                        c.glyph(x - gap * sp, y, accidental(p.alter), 3.72 * sp, col);
+                        alterations[step] = p.alter;
+                        last_accidental = Some(step);
+                    }
+                    let (head, w) = if g.len >= Q * 4 {
+                        (0xe0a2, 0.85)
+                    } else if g.len >= Q * 2 {
+                        (0xe0a3, 0.59)
+                    } else {
+                        (0xe0a4, 0.59)
+                    };
+                    c.glyph(x - w * sp, y, head, sp * 4., col);
+                    if g.dotted() {
+                        let dy = if step.is_multiple_of(2) {
+                            -sp * 0.5
+                        } else {
+                            0.
+                        };
+                        c.dot(x + 1.06 * sp, y + dy, sp * 0.16, col);
+                    }
+                    if !song.edition.measures.is_empty() {
+                        let dir = if g.notes.len() == 1 {
+                            sign
+                        } else if j == 0 {
+                            1.
+                        } else {
+                            -1.
+                        };
+                        let end = g.start + g.len;
+                        if n.start + n.len > end {
+                            let mut to = self.x(end) - 0.54 * sp;
+                            if end == self.start + self.duration {
+                                to = if (bar + 1).is_multiple_of(s.page.bars) {
+                                    self.bar_x + self.bar_w - 0.14 * sp
+                                } else {
+                                    self.x(self.start) + self.bar_w - 0.54 * sp
+                                };
+                            }
+                            self.tie(c, x + 0.52 * sp, to, y, dir, col);
+                        }
+                        if n.start < self.start
+                            && g.start == self.start
+                            && bar.is_multiple_of(s.page.bars)
+                        {
+                            self.tie(c, self.bar_x - 0.18 * sp, x - 0.48 * sp, y, dir, col);
+                        }
+                    }
+                }
             }
         }
     }
@@ -253,7 +319,15 @@ fn system(c: &mut Canvas, s: &Session, first: u32, mid: f32, sp: f32) {
     let gap = 9.35 * sp;
     let top = mid - (gap + 4. * sp) / 2.;
     let bottom = top + gap + 4. * sp;
-    let prefix = sp * (if first == 0 { 7.0 } else { 5.1 });
+    let fifths = song.key.fifths.clamp(-7, 7);
+    let key_width = f32::from(fifths.unsigned_abs()) * 1.02;
+    let digits = if song.meter[0].max(song.meter[1]) >= 10 {
+        2.
+    } else {
+        1.
+    };
+    let meter_width = if first == 0 { 1.48 * digits + 0.65 } else { 0. };
+    let prefix = sp * (4.55 + key_width + meter_width);
     let measure_w = (right - x - prefix) / n as f32;
     let last = right - measure_w * ((first + n).saturating_sub(song.bars())) as f32;
     brace(c, x - 1.42 * sp, mid, bottom - top);
@@ -266,12 +340,28 @@ fn system(c: &mut Canvas, s: &Session, first: u32, mid: f32, sp: f32) {
     c.line(x, top, x, bottom, INK, 1.35);
     c.glyph(x + 0.78 * sp, top + 3. * sp, 0xe050, 4. * sp, INK);
     c.glyph(x + 0.78 * sp, top + gap + sp, 0xe062, 4. * sp, INK);
+    let order = if fifths < 0 {
+        [2., 0.5, 2.5, 1., 3., 1.5, 3.5]
+    } else {
+        [0., 1.5, -0.5, 1., 2.5, 0.5, 2.]
+    };
+    for i in 0..fifths.unsigned_abs() {
+        let x = x + (4.05 + f32::from(i) * 1.02) * sp;
+        let y = top + order[i as usize] * sp;
+        for y in [y, y + gap + sp] {
+            c.glyph(x, y, accidental(fifths.signum()), 3.8 * sp, INK);
+        }
+    }
     if first == 0 {
         for y in [top, top + gap] {
             for (i, num) in song.meter.iter().enumerate() {
                 for (j, ch) in num.to_string().chars().enumerate() {
                     c.glyph(
-                        x + (4.2 + j as f32 * 1.35) * sp,
+                        x + (4.2
+                            + key_width
+                            + (digits - num.to_string().len() as f32) * 0.74
+                            + j as f32 * 1.48)
+                            * sp,
                         y + (1. + 2. * i as f32) * sp,
                         0xe080 + ch.to_digit(10).unwrap(),
                         sp * 3.85,
@@ -301,9 +391,9 @@ fn system(c: &mut Canvas, s: &Session, first: u32, mid: f32, sp: f32) {
         let tick = s.player.current_tick();
         let current = (start..start + duration).contains(&tick) && !s.player.finished();
         let bar_color = if current { RUST } else { 0x89847b };
-        c.text(
-            if i == 0 { x - 2. } else { left + 3. },
-            top - sp * 1.77,
+        c.center(
+            if i == 0 { x } else { left - 0.30 * sp },
+            top - sp * 1.90,
             &(bar + 1).to_string(),
             Medium,
             10.5,
@@ -345,15 +435,36 @@ fn system(c: &mut Canvas, s: &Session, first: u32, mid: f32, sp: f32) {
                 alpha(color, 135),
                 1.55,
             );
-            c.dot(at, top - 1.15 * sp, 3.1, color);
+            let high = song
+                .at_bar(bar)
+                .iter()
+                .any(|n| !n.bass && n.start == t && n.key >= 79);
+            if !high {
+                c.dot(at, top - 1.15 * sp, 3.1, color);
+            }
         }
-        let notes = song.at_bar(bar);
-        staff.voices(c, s, notes, false);
+        staff.voices(c, s, false);
         Staff {
             top: top + gap,
             ..staff
         }
-        .voices(c, s, notes, true);
+        .voices(c, s, true);
+        if let Some(m) = song.edition.measures.get(bar as usize) {
+            for &(a, b) in &m.pedal {
+                let x1 = staff.x(start + a) - sp * 0.4;
+                let x2 = if b == duration {
+                    end - sp * 0.65
+                } else {
+                    staff.x(start + b) - sp * 0.70
+                };
+                let y = bottom + sp * 3.05;
+                c.poly(
+                    &[(x1, y - sp * 0.54), (x1, y), (x2, y), (x2, y - sp * 0.54)],
+                    0x938c80,
+                    0.88,
+                );
+            }
+        }
         if bar == song.bars() - 1 {
             c.line(end - sp * 0.65, top, end - sp * 0.65, bottom, INK, 1.);
             c.block(rect(end - sp * 0.31, top, sp * 0.36, bottom - top), INK);
@@ -416,6 +527,7 @@ fn feedback(c: &mut Canvas, s: &Session, h: f32) {
         p.target()
     };
     let mut x = pad;
+    let y = if small && !p.listening { y - 15. } else { y };
     let (title, keys, accent) = if p.listening {
         ("Listening", p.sounding.as_slice(), RUST)
     } else if p.bad {
@@ -426,7 +538,7 @@ fn feedback(c: &mut Canvas, s: &Session, h: f32) {
     c.text(x, y, title, Medium, 13.5, MUTED);
     x += measure(title, Medium, 13.5) + 13.;
     let count = if small {
-        3
+        6
     } else if p.listening {
         8
     } else {
@@ -438,7 +550,8 @@ fn feedback(c: &mut Canvas, s: &Session, h: f32) {
         } else {
             accent
         };
-        let txt = music::name(k);
+        let tick = p.goals.get(p.index).map_or(p.current_tick(), |g| g.tick);
+        let txt = s.song().note_name(tick, k);
         let width = measure(&txt, Bold, 14.) + if small { 10. } else { 18. };
         c.round(rect(x, y - 14., width, 28.), 6., alpha(col, 29));
         c.center(x + width / 2., y, &txt, Bold, 14., col);
@@ -456,14 +569,24 @@ fn feedback(c: &mut Canvas, s: &Session, h: f32) {
         x += 24.;
     }
     if !p.listening {
-        x = (x + 18.).max(c.w * 0.32);
-        c.line(x, y - 9., x, y + 9., HAIR, 1.);
-        x += if small { 14. } else { 25. };
+        let y = if small {
+            x = pad;
+            y + 31.
+        } else {
+            x = (x + 18.).max(c.w * 0.32);
+            c.line(x, y - 9., x, y + 9., HAIR, 1.);
+            x += 25.;
+            y
+        };
         c.text(x, y, "Played", Medium, 13.5, MUTED);
         let played = if p.played.is_empty() {
             "—".into()
         } else {
-            music::chord(&p.played)
+            p.played
+                .iter()
+                .map(|k| s.song().note_name(p.feedback_tick, *k))
+                .collect::<Vec<_>>()
+                .join("  ")
         };
         let col = if p.played.is_empty() {
             MUTED
@@ -472,7 +595,7 @@ fn feedback(c: &mut Canvas, s: &Session, h: f32) {
         } else {
             CORRECT
         };
-        let maxw = c.w - x - if small { 130. } else { 243. };
+        let maxw = c.w - x - 243.;
         c.text(
             x + 57.,
             y,
@@ -482,26 +605,24 @@ fn feedback(c: &mut Canvas, s: &Session, h: f32) {
             col,
         );
         let acc = p.accuracy().map_or_else(|| "—".into(), |v| format!("{v}%"));
-        if !small {
-            if let Some(offset) = p.timing {
-                let ms = (offset * 60000. / (Q as f64 * s.bpm as f64)).round() as i32;
-                let timing = if ms.abs() <= 35 {
-                    "On time".into()
-                } else {
-                    format!("{} ms {}", ms.abs(), if ms < 0 { "early" } else { "late" })
-                };
-                c.right(
-                    c.w - pad - 68.,
-                    y,
-                    &timing,
-                    Medium,
-                    13.5,
-                    if ms.abs() <= 35 { CORRECT } else { MUTED },
-                );
+        if let Some(offset) = p.timing {
+            let ms = (offset * 60000. / (Q as f64 * s.bpm as f64)).round() as i32;
+            let timing = if ms.abs() <= 35 {
+                "On time".into()
             } else {
-                c.icon(Icon::Target, c.w - pad - 129., y, 17., MUTED);
-                c.text(c.w - pad - 113., y, "Accuracy", Medium, 13.5, MUTED);
-            }
+                format!("{} ms {}", ms.abs(), if ms < 0 { "early" } else { "late" })
+            };
+            c.right(
+                c.w - pad - 68.,
+                y,
+                &timing,
+                Medium,
+                13.5,
+                if ms.abs() <= 35 { CORRECT } else { MUTED },
+            );
+        } else {
+            c.icon(Icon::Target, c.w - pad - 129., y, 17., MUTED);
+            c.text(c.w - pad - 113., y, "Accuracy", Medium, 13.5, MUTED);
         }
         c.right(c.w - pad, y, &acc, Bold, 15., INK);
     } else {
@@ -527,7 +648,11 @@ pub fn sheet(c: &mut Canvas, s: &Session) {
     let small = w < 655.;
     let pad = if small { 16. } else { 30. };
     let header = (h * 0.175).clamp(61., 87.);
-    let footer = (h * 0.122).clamp(48., 67.);
+    let footer = if small {
+        77.
+    } else {
+        (h * 0.122).clamp(48., 67.)
+    };
     let size = if small {
         24.
     } else {
@@ -540,21 +665,35 @@ pub fn sheet(c: &mut Canvas, s: &Session) {
     c.text(pad, y, &title, Serif, size, INK);
     c.icon(Icon::Down, pad + tw + 18., y + 1.5, 16., MUTED);
     c.hit(
-        rect(pad - 8., y - 19., tw + 44., 38.),
+        rect(pad - 8., header * 0.10, tw + 44., header * 0.53),
         Action::Tab(Tab::Library),
     );
-    let subtitle = shorten(&song.composer, Sans, 13., w - 295.);
+    let bar = (s.player.current_tick() / song.bar()) as usize;
+    let subtitle = if song.edition.measures.is_empty() {
+        shorten(&song.composer, Sans, 13., w - 240.)
+    } else {
+        format!("{}   ·   {}", song.difficulty(), song.key.label())
+    };
     c.text(pad, header * 0.80, &subtitle, Sans, 13., MUTED);
-    if !small {
+    if let Some((_, phrase)) = song.sections().rev().find(|&(i, _)| i <= bar as u32) {
         let x = pad + measure(&subtitle, Sans, 13.) + 13.;
         c.dot(x, header * 0.80, 1.7, 0xaca69e);
-        c.text(
-            x + 13.,
-            header * 0.80,
-            song.difficulty(),
+        let level = (0..=bar as u32)
+            .rev()
+            .find_map(|i| song.dynamic(i))
+            .unwrap_or("");
+        let cue = shorten(
+            &format!("{level}   {phrase}"),
             Medium,
             13.,
-            MUTED,
+            w - x - if w > 735. { 336. } else { 208. },
+        );
+        let width = measure(&cue, Medium, 13.);
+        c.text(x + 13., header * 0.80, &cue, Medium, 13., RUST);
+        c.icon(Icon::Down, x + width + 24., header * 0.80, 13., RUST);
+        c.hit(
+            rect(x + 3., header * 0.64, width + 34., header * 0.35),
+            Action::Sections,
         );
     }
     let page = s.player.page(s.page);
@@ -599,12 +738,12 @@ pub fn sheet(c: &mut Canvas, s: &Session) {
         );
     }
     let band = (h - header - footer - 6.) / s.page.systems as f32;
-    let sp = (band / 19.55)
+    let sp = (band / 21.0)
         .min(12.4)
         .min((w - 95.) / (s.page.bars as f32 * 17. + 6.));
     for i in 0..s.page.systems {
         let first = page * s.page.size() + s.page.bars * i;
-        system(c, s, first, header + (i as f32 + 0.55) * band, sp);
+        system(c, s, first, header + (i as f32 + 0.51) * band, sp);
     }
     feedback(c, s, footer);
 }

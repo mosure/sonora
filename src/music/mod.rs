@@ -1,14 +1,18 @@
 //! Common timeline for engraving, listening and practice. All times are
 //! integer ticks so a chord has exactly one target even after many pages.
 pub mod import;
+mod key;
+pub mod notation;
 mod pieces;
 pub mod practice;
 
+pub use key::{KeySignature, Spelling};
 pub use pieces::originals;
 use serde::{Deserialize, Serialize};
 
 pub const Q: u32 = 48;
 pub const E: u32 = Q / 2;
+pub const S: u32 = E / 2;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Note {
@@ -27,14 +31,56 @@ pub struct Song {
     pub level: u8,
     pub bpm: u16,
     pub meter: [u8; 2],
+    #[serde(default)]
+    pub key: KeySignature,
     pub notes: Vec<Note>,
+    /// The composer's performance directions are bundled with the originals.
+    #[serde(skip)]
+    pub edition: Edition,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Edition {
+    pub tip: &'static str,
+    pub measures: Vec<Measure>,
+    // Chromatic notes whose spelling depends on local harmony, e.g. the
+    // same black key is A# in bar 21 and Bb in bar 59 of Postcard.
+    pub spellings: std::collections::BTreeMap<(u32, u8), Spelling>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Measure {
+    /// Duration of each pulse as a percentage of metronome time.
+    pub pacing: Vec<u16>,
+    pub dynamic: u8,
+    pub words: &'static str,
+    /// Local start and end ticks of each pedal stroke.
+    pub pedal: Vec<(u32, u32)>,
 }
 
 impl Song {
+    pub fn spelling(&self, n: &Note) -> Spelling {
+        self.edition
+            .spellings
+            .get(&(n.start, n.key))
+            .copied()
+            .unwrap_or_else(|| self.key.spell(n.key))
+    }
+    pub fn note_name(&self, tick: u32, key: u8) -> String {
+        self.edition
+            .spellings
+            .get(&(tick, key))
+            .copied()
+            .unwrap_or_else(|| self.key.spell(key))
+            .name()
+    }
     pub fn bar(&self) -> u32 {
         self.meter[0] as u32 * Q * 4 / self.meter[1] as u32
     }
     pub fn bars(&self) -> u32 {
+        if !self.edition.measures.is_empty() {
+            return self.edition.measures.len() as u32;
+        }
         self.notes
             .iter()
             .map(|n| n.start + n.len)
@@ -42,8 +88,53 @@ impl Song {
             .unwrap_or(1)
             .div_ceil(self.bar())
     }
+    pub fn sections(&self) -> impl DoubleEndedIterator<Item = (u32, &'static str)> + '_ {
+        self.edition
+            .measures
+            .iter()
+            .enumerate()
+            .filter_map(|(i, m)| (!m.words.is_empty()).then_some((i as u32, m.words)))
+    }
     pub fn seconds(&self) -> f32 {
-        (self.bar() * self.bars()) as f32 / Q as f32 * 60. / self.bpm as f32
+        let ticks = if self.edition.measures.is_empty() {
+            (self.bar() * self.bars()) as f64
+        } else {
+            let units = self
+                .edition
+                .measures
+                .iter()
+                .flat_map(|m| &m.pacing)
+                .map(|&p| u32::from(p))
+                .sum::<u32>();
+            f64::from(self.pulse()) * f64::from(units) / 100.
+        };
+        (ticks * 60. / f64::from(Q) / f64::from(self.bpm)) as f32
+    }
+    /// Compound time has one pulse per dotted quarter. Tempo is always
+    /// expressed in quarter notes per minute in the file and transport.
+    pub fn beats(&self) -> u8 {
+        match self.meter {
+            [n @ (6 | 9 | 12), 8] => n / 3,
+            [n, _] => n,
+        }
+    }
+    pub fn pulse(&self) -> u32 {
+        self.bar() / u32::from(self.beats())
+    }
+    /// Catch the chord immediately after the attack. Allow the dampers to
+    /// touch the strings between changes, particularly in the low register.
+    pub fn pedals(&self) -> impl Iterator<Item = (u32, u32)> + '_ {
+        let bar = self.bar();
+        self.edition
+            .measures
+            .iter()
+            .enumerate()
+            .flat_map(move |(i, m)| {
+                let base = i as u32 * bar;
+                m.pedal
+                    .iter()
+                    .map(move |&(a, b)| (base + a + 4, base + b - 4))
+            })
     }
     pub fn normalize(&mut self) -> Result<(), String> {
         if self.meter[0] == 0 || self.meter[0] > 32 || ![1, 2, 4, 8, 16].contains(&self.meter[1]) {

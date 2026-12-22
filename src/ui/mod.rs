@@ -83,24 +83,23 @@ impl Layout {
         } else {
             2
         };
-        let bars = if self.paper.w < 650. {
-            2
-        } else if self.paper.w < 855. || s.song().level >= 4 {
-            3
-        } else {
-            4
-        };
+        let bars = (((self.paper.w - 108.) / (22. * s.player.columns as f32)) as u32).clamp(1, 4);
         s.page = Page { systems, bars };
-        s.per_page = if !self.mobile {
+        let per_page = if !self.mobile {
             8
         } else if self.height < 945. {
             4
         } else {
             6
         };
+        let cards = s.filtered();
+        if per_page != s.per_page {
+            s.library_page = s.focused_card(&cards).unwrap_or(0) / per_page;
+            s.per_page = per_page;
+        }
         s.library_page = s
             .library_page
-            .min(s.filtered().len().div_ceil(s.per_page).saturating_sub(1));
+            .min(cards.len().div_ceil(per_page).saturating_sub(1));
     }
     pub fn panels(&self, s: &Session) -> Vec<(u32, Rect)> {
         let mut panels = vec![(HEADER, self.header)];

@@ -16,16 +16,26 @@ fn cover(c: &mut Canvas, r: Rect, id: usize) {
         (0x24233a, 0x6878a7, 0xf2d5a1, 0x14172a),
         (0x642624, 0xe96539, 0xffc470, 0x421b1b),
         (0x1d3347, 0x65a0aa, 0xdae8d6, 0x142637),
+        (0x062e3c, 0xd49d71, 0xffe19a, 0x143141),
+        (0x3b435e, 0xe3a7ad, 0xfff4da, 0x252d4d),
+        (0xd2825e, 0xf9dc8e, 0xffefbd, 0x655145),
+        (0x3b4558, 0x99c6ce, 0xe4f6ff, 0x213649),
+        (0x703449, 0xf4b97c, 0xfffee2, 0x753032),
+        (0x53403e, 0xc8969a, 0xffdab6, 0x422f3c),
+        (0x1b1d35, 0x53628c, 0xe3e2c7, 0x0d1524),
+        (0x2f1e2b, 0xc6453b, 0xffae54, 0x200d11),
     ];
     let (sky, haze, sun, land) = palette[id % palette.len()];
     let Rect { x, y, w, h } = r;
     c.gradient(r, 7., &[(0., sky), (0.68, haze), (1., land)], false);
-    c.dot(
-        x + w * (0.33 + 0.095 * (id % 5) as f32),
-        y + 0.39 * h,
-        w * 0.15,
-        sun,
-    );
+    let cx = x + w * (0.33 + 0.095 * (id % 5) as f32);
+    let cy = y + h * 0.36;
+    if id != 15 {
+        c.dot(cx, cy, w * if id == 9 { 0.245 } else { 0.15 }, sun);
+    }
+    if id == 14 {
+        c.dot(cx + w * 0.09, cy - h * 0.045, w * 0.14, 0x353d5b);
+    }
     for i in 0..15 {
         let seed = (id + i) as f32;
         let mut points = vec![];
@@ -44,6 +54,49 @@ fn cover(c: &mut Canvas, r: Rect, id: usize) {
             c.poly(&points, alpha(sun, 116 - i as u8 * 5), 0.75);
         }
     }
+    match id {
+        8 => {
+            // A narrow river opening out toward the foreground.
+            let mut banks = vec![];
+            for (index, j) in (0..=30).chain((0..=30).rev()).enumerate() {
+                let t = j as f32 / 30.;
+                let centre = 0.48 + (t * 8.).sin() * 0.17;
+                let half = (0.012 + t * t * 0.16) * if index <= 30 { 1. } else { -1. };
+                banks.push((x + w * (centre + half), y + h * (0.55 + 0.38 * t)));
+            }
+            c.poly(&banks, 0xe9bc89, 0.);
+        }
+        9 => {
+            for j in 0..9 {
+                let t = j as f32 / 9.;
+                let a = (0.16 - t * 0.13) * w;
+                let y = y + (0.60 + t * 0.34) * h;
+                c.line(cx - a, y, cx + a, y, alpha(sun, 185), 1.);
+            }
+        }
+        10 => {
+            for (dx, dy) in [(0.55, 0.22), (0.75, 0.31), (0.62, 0.40)] {
+                let (u, v) = (x + w * dx, y + h * dy);
+                c.poly(
+                    &[
+                        (u - 0.06 * w, v - 0.03 * h),
+                        (u, v),
+                        (u + 0.06 * w, v - 0.04 * h),
+                    ],
+                    land,
+                    1.4,
+                );
+            }
+        }
+        11 | 15 => {
+            for j in 0..21 {
+                let u = x + w * (0.1 + (j * 37 % 83) as f32 / 100.);
+                let v = y + h * (0.09 + (j * j * 19 % 71) as f32 / 100.);
+                c.dot(u, v, 0.65 + (j % 3) as f32 * 0.34, alpha(sun, 208));
+            }
+        }
+        _ => {}
+    }
 }
 
 pub fn library(c: &mut Canvas, s: &Session, mobile: bool) {
@@ -52,6 +105,14 @@ pub fn library(c: &mut Canvas, s: &Session, mobile: bool) {
     let top = if mobile { 5. } else { 18. };
     let size = if mobile { 29. } else { 37. };
     c.text(1., top + 22., "Sheet music", Serif, size, TEXT);
+    let book = if mobile { 100. } else { 170. };
+    c.button(
+        rect(w - 172. - book, top, book, 43.),
+        if mobile { "PDF" } else { "Songbook PDF" },
+        Some(Icon::Books),
+        false,
+        Action::Songbook,
+    );
     c.button(
         rect(w - 160., top, 160., 43.),
         "Import score",
@@ -63,9 +124,9 @@ pub fn library(c: &mut Canvas, s: &Session, mobile: bool) {
         1.,
         top + 66.,
         if mobile {
-            "MIDI  ·  MusicXML  ·  MXL"
+            "Press play to listen or tap a title to practice."
         } else {
-            "Choose a piece to practice, or add a MIDI or MusicXML score from your device."
+            "Press play to listen with your current piano. Choose a title to open the score for practice."
         },
         Sans,
         14.,
@@ -182,25 +243,53 @@ pub fn library(c: &mut Canvas, s: &Session, mobile: bool) {
     {
         let song = &s.library[id];
         let selected = s.selected == id;
+        let playing = s.previewing() == Some(id);
         let x = (index % cols) as f32 * (width + gap);
         let y = top + (index / cols) as f32 * (rh + gap);
         let r = rect(x, y, width, rh);
-        c.round(r, 13., if selected { 0x272321 } else { PANEL });
+        c.round(
+            r,
+            13.,
+            if playing {
+                0x322620
+            } else if selected {
+                0x272321
+            } else {
+                PANEL
+            },
+        );
         c.edge(
             r.inset(0.65),
             13.,
-            if selected { 0xb06c45 } else { 0x2c3036 },
+            if playing {
+                ACCENT
+            } else if selected {
+                0xb06c45
+            } else {
+                0x2c3036
+            },
             1.25,
         );
         let side = (rh - 28.).min(120.);
         let mid = y + rh / 2.;
         cover(c, rect(x + 14., mid - side / 2., side, side), id);
         let left = x + side + if mobile { 30. } else { 39. };
-        let end = if s.imported(id) { 88. } else { 57. };
+        let end = if s.imported(id) { 107. } else { 70. };
         let title = shorten(&song.title, Serif, 22., width - (left - x) - end);
         c.text(left, mid - 22., &title, Serif, 22., TEXT);
+        let description = if s.imported(id) {
+            &song.composer
+        } else {
+            &song.style
+        };
         let composer = shorten(
-            &format!("{}   ·   {}", song.composer, song.style),
+            &format!(
+                "{}   ·   {}   ·   {}/{}",
+                description,
+                song.key.label(),
+                song.meter[0],
+                song.meter[1]
+            ),
             Sans,
             13.,
             width - (left - x) - end,
@@ -224,13 +313,15 @@ pub fn library(c: &mut Canvas, s: &Session, mobile: bool) {
             12.,
             DIM,
         );
-        let right = x + width - end + 24.;
-        if selected {
-            c.icon(Icon::Audio, right, mid, 21., ACCENT);
+        let right = x + width - end + 29.;
+        c.dot(right, mid, 21., if playing { ACCENT } else { 0x34363c });
+        if playing {
+            c.round(rect(right - 6., mid - 6., 12., 12.), 2., INK);
         } else {
-            c.icon(Icon::Right, right, mid, 16., DIM);
+            c.icon(Icon::Play, right, mid, 21., TEXT);
         }
-        c.hit(r, Action::Choose(id));
+        c.hit(rect(x, y, width - end, rh), Action::Choose(id));
+        c.hit(rect(right - 28., mid - 28., 56., 56.), Action::Preview(id));
         if s.imported(id) {
             c.icon_button(
                 (x + width - 24., mid),
@@ -455,6 +546,7 @@ pub fn modal(c: &mut Canvas, s: &Session, dialog: Dialog) {
     let height = match dialog {
         Dialog::Presets => 595.,
         Dialog::Guide => 570.,
+        Dialog::Sections => 157. + s.song().sections().count() as f32 * 48.,
         Dialog::Settings => 616.,
         Dialog::Remove(_) => 232.,
     };
@@ -474,6 +566,7 @@ pub fn modal(c: &mut Canvas, s: &Session, dialog: Dialog) {
     let title = match dialog {
         Dialog::Presets => "Piano presets",
         Dialog::Guide => "Playing Sonora",
+        Dialog::Sections => "Jump to a passage",
         Dialog::Settings => "Audio & MIDI",
         Dialog::Remove(_) => "Remove score?",
     };
@@ -488,6 +581,59 @@ pub fn modal(c: &mut Canvas, s: &Session, dialog: Dialog) {
     c.line(x, y + 72., x + width, y + 72., EDGE, 1.);
     let (x, w) = (x + 26., width - 52.);
     match dialog {
+        Dialog::Sections => {
+            let song = s.song();
+            let mut line = String::new();
+            let mut tip_y = y + 96.;
+            for word in song.edition.tip.split_whitespace() {
+                let next = format!("{line} {word}");
+                if measure(next.trim(), Sans, 14.) > w {
+                    c.text(x, tip_y, &line, Sans, 14., MID);
+                    tip_y += 20.;
+                    line = word.into();
+                } else {
+                    line = next.trim().to_owned();
+                }
+            }
+            c.text(x, tip_y, &line, Sans, 14., MID);
+            let at = s.player.current_tick() / song.bar();
+            let active = song.sections().rev().find(|&(i, _)| i <= at);
+            for (i, (bar, words)) in song.sections().enumerate() {
+                let mid = y + 161. + i as f32 * 48.;
+                let selected = active == Some((bar, words));
+                let col = if selected { ACCENT } else { TEXT };
+                if selected {
+                    c.round(rect(x - 6., mid - 22., w + 12., 44.), 9., 0x47332b);
+                }
+                c.text(
+                    x + 8.,
+                    mid,
+                    &format!("Bar {}", bar + 1),
+                    Medium,
+                    13.,
+                    if selected { ACCENT } else { MID },
+                );
+                c.text(x + 89., mid, words, Serif, 18., col);
+                c.right(
+                    x + w - 64.,
+                    mid,
+                    song.dynamic(bar).unwrap_or(""),
+                    Medium,
+                    14.,
+                    MID,
+                );
+                c.hit(
+                    rect(x - 6., mid - 22., w - 39., 44.),
+                    Action::Passage { bar, listen: false },
+                );
+                c.dot(x + w - 20., mid, 16., 0x34363c);
+                c.icon(Icon::Play, x + w - 20., mid, 16., col);
+                c.hit(
+                    rect(x + w - 42., mid - 22., 44., 44.),
+                    Action::Passage { bar, listen: true },
+                );
+            }
+        }
         Dialog::Remove(id) => {
             c.text(
                 x,

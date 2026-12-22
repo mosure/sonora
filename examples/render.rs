@@ -1,10 +1,10 @@
 //! Export an original from the library, or a local MIDI/MusicXML score, to
 //! stereo PCM. Index numbers for both scores and presets start at 1.
 use piano::music::{
-    self, Q,
+    self,
     practice::{Hands, Practice},
 };
-use piano_engine::{Bank, Engine, Event, PRESETS};
+use piano_engine::{Bank, Engine, PRESETS};
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -48,8 +48,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         Bank::decode(include_bytes!("../assets/sounds/grand.bank"))?,
     );
     engine.set_patch(preset.patch);
-    let time = |tick: u32| (rate as u64 * tick as u64 * 60) / (song.bpm as u64 * Q as u64);
-    let frames = time(song.bar() * song.bars()) + rate as u64 * 3;
+    let time = |seconds: f64| (seconds * f64::from(rate)).round() as u64;
+    let frames = time(f64::from(song.seconds())) + rate as u64 * 3;
     if frames >= u32::MAX as u64 / 6 {
         return Err("Too long for a WAV file".into());
     }
@@ -62,11 +62,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             sample_format: hound::SampleFormat::Int,
         },
     )?;
-    let mut performance = player.performance().iter().copied().peekable();
+    let mut performance = player.performance(song.bpm).peekable();
     let mut peak = 0_f32;
     for pos in 0..frames {
-        while let Some(&(_, key, vel)) = performance.peek().filter(|(t, _, _)| time(*t) <= pos) {
-            engine.send(Event::note(key, vel));
+        while let Some(&(_, event)) = performance.peek().filter(|(t, _)| time(*t) <= pos) {
+            engine.send(event);
             performance.next();
         }
         for x in engine.next_frame() {

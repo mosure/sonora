@@ -16,6 +16,12 @@ pub enum Action {
     Guide,
     Close,
     Choose(usize),
+    Preview(usize),
+    Sections,
+    Passage {
+        bar: u32,
+        listen: bool,
+    },
     Presets,
     Preset(usize),
     Param(usize),
@@ -36,6 +42,7 @@ pub enum Action {
     Panic,
     Octave(i8),
     Import,
+    Songbook,
     Output(i8),
     #[cfg(not(target_arch = "wasm32"))]
     Buffer(i8),

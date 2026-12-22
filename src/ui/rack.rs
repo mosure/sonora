@@ -45,9 +45,9 @@ pub fn transport(c: &mut Canvas, s: &Session) {
         Action::Metro,
     );
     if s.metro {
-        for n in 0..s.song().meter[0].min(7) {
+        for n in 0..s.song().beats().min(7) {
             c.dot(
-                x + (n as f32 - (s.song().meter[0].min(7) - 1) as f32 * 0.5) * 5.,
+                x + (n as f32 - (s.song().beats().min(7) - 1) as f32 * 0.5) * 5.,
                 y + 16.,
                 1.6,
                 if n == s.beat { ACCENT } else { 0x53565d },
