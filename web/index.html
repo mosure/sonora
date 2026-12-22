@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#111317">
+<title>Sonora · Piano</title>
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<style>
+html, body, canvas { width:100%; height:100%; margin:0; background:#111317; overflow:hidden; touch-action:none; outline:none; }
+#loading { position:fixed; inset:0; display:grid; place-content:center; text-align:center; gap:20px; background:#111317; color:#f6f2e9; font: 32px Georgia,serif; pointer-events:none; }
+#loading img {margin:auto}
+#loading span {font:14px/1.6 system-ui;color:#bcbec6;max-width:min(420px,86vw)}
+</style>
+<body>
+<canvas id="piano" tabindex="0" aria-label="Sonora piano and sheet music"></canvas>
+<input id="file" type="file" accept=".mid,.midi,.musicxml,.xml,.mxl" hidden>
+<div id="loading"><img src="./mark.svg" width="54" alt="">Sonora<span>Preparing the piano…</span></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

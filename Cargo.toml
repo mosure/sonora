@@ -1,0 +1,54 @@
+[workspace]
+members = ["engine"]
+resolver = "3"
+
+[package]
+name = "piano"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+piano-engine = { path = "engine" }
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "std", "async_executor", "bevy_asset", "bevy_log", "bevy_color", "bevy_camera",
+    "bevy_image", "bevy_render", "bevy_core_pipeline", "bevy_ui", "bevy_ui_render",
+    "bevy_winit", "bevy_ui_widgets", "bevy_picking", "ui_picking", "keyboard", "mouse", "touch",
+    "webgl2", "x11", "wayland", "multi_threaded"
+] }
+tiny-skia = "0.12"
+ttf-parser = "0.25"
+midly = { version = "0.5", default-features = false, features = ["std"] }
+roxmltree = "0.20"
+zip = { version = "4.6", default-features = false, features = ["deflate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+cpal = "0.17"
+midir = "0.11"
+crossbeam-queue = "0.3"
+rfd = "0.17"
+directories = "6"
+piano-engine = { path = "engine", features = ["samples"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.129"
+
+[dev-dependencies]
+hound = "3"
+
+[profile.dev]
+opt-level = 1
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+strip = "debuginfo"
+
+[profile.web]
+inherits = "release"
+opt-level = "s"
+strip = true

@@ -1,0 +1,94 @@
+name: Deploy Sonora to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      RUSTUP_TOOLCHAIN: "1.98.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust and the WebAssembly target
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
+
+      - name: Cache Cargo dependencies and WebAssembly builds
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target/web
+            target/wasm32-unknown-unknown
+          key: pages-${{ runner.os }}-${{ runner.arch }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+
+      - name: Install the wasm-bindgen CLI matching Cargo.lock
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: "0.2.129"
+          SHA256: 82d12bb940e2d4e72e0d5605387fc1b8ca179044e012b620f0ce4e7440e8320e
+        run: |
+          archive="wasm-bindgen-${VERSION}-x86_64-unknown-linux-musl"
+          curl -fsSL --retry 3 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$VERSION/$archive.tar.gz" -o bindgen.tar.gz
+          echo "$SHA256  bindgen.tar.gz" | sha256sum --check -
+          tar -xzf bindgen.tar.gz "$archive/wasm-bindgen"
+          echo "$PWD/$archive" >> "$GITHUB_PATH"
+
+      - name: Build the piano and AudioWorklet
+        run: ./scripts/web.sh
+
+      - name: Include third-party notices
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from scripts.package import metadata, notices
+          notices(metadata("wasm32-unknown-unknown"), Path("dist/licenses/THIRD-PARTY.txt"))
+          PY
+
+      - name: Check the site and both WebAssembly modules
+        working-directory: dist
+        run: |
+          for asset in index.html app.js piano.js worklet.js decode.js grand.bank mark.svg; do
+            test -s "$asset"
+          done
+          node --input-type=module <<'JS'
+          import { readFile } from 'node:fs/promises'
+          for (const file of ['piano_bg.wasm', 'piano_engine.wasm']) {
+            await WebAssembly.compile(await readFile(file))
+          }
+          JS
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

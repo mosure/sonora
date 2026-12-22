@@ -1,0 +1,7 @@
+/target/
+/dist/
+/captures/
+*.wav
+*.log
+.DS_Store
+__pycache__/

@@ -1,0 +1,18 @@
+[package]
+name = "piano-engine"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+samples = ["dep:lewton"]
+
+[dependencies]
+lewton = { version = "0.10", optional = true }
+
+[dev-dependencies]
+hound = "3"
+rustfft = "6"

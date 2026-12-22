@@ -1,0 +1,9 @@
+preset,non_increasing,min_step_db,max_step_db,peak,latest_onset_ms
+Concert Grand,0,0.0605,1.4916,0.53323,6.458
+Felt Upright,0,0.0394,1.4049,0.37417,8.979
+Studio Grand,0,0.0774,1.1378,0.54652,7.229
+Salon Piano,0,0.0329,1.4150,0.40373,6.688
+Glass Grand,0,0.0589,1.5885,0.43696,3.583
+Nocturne,0,0.0806,1.2595,0.46169,8.104
+Honky Tonk,0,0.0420,1.4155,0.35068,3.146
+Una Corda,0,0.0788,1.7431,0.40537,6.167
